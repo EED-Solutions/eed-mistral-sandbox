@@ -15,9 +15,12 @@
         "mistral-large-latest",
         "mistral-small-latest",
         "codestral-latest",
-        "GLM 5.3 Flash (Mistral Hosted)"
+        "mistral-5-nano",
+        "mistral-5-flash",
+        "GLM 5.3 Flash (Mistral Hosted)",
+        "GLM 5.4 (Mistral Hosted)"
       ],
-      "default": "mistral-large-latest"
+      "default": "mistral-5-nano"
     }
   ],
   "tasks": [
