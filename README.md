@@ -143,10 +143,17 @@ Vibe keeps its own sign-in state in the local Docker volume. Its authentication
 is independent of the encrypted vault used by the LiteLLM task.
 
 The project-level `.vibe/config.toml` adds Codestral, Mistral Large, Mistral
-Small, and GLM 5.3 Flash (Mistral Hosted) as selectable model presets. It uses
-Vibe's existing Mistral sign-in; no API key is stored in this file. Restart
-Vibe from the workspace to load the presets. The project must be trusted for
+Small, Mistral 5 Nano, Mistral 5 Flash, GLM 5.3 Flash, and GLM 5.4 (Mistral
+Hosted) as selectable model presets. It uses Vibe's existing Mistral sign-in;
+no API key is stored in this file. Restart Vibe from the workspace to load the
+presets. Mistral 5 Nano is the project default. The project must be trusted for
 Vibe to load project-level configuration.
+
+The repository's `add-new-models` skill documents how to keep the Open WebUI,
+Vibe, and Claude CLI model integrations in sync. Vibe and GitHub Copilot
+discover it under `.agents/skills`; Claude Code discovers its entry under
+`.claude/skills`. Invoke `/add-new-models` in Vibe or Claude Code, or ask
+Copilot to add a Mistral-hosted model.
 
 The container also includes `eza`, `fzf`, and Starship. Starship is the default
 prompt in interactive Bash shells; fzf's Bash key bindings are loaded on shell
@@ -201,19 +208,21 @@ workspace.
 
 Run **LiteLLM: Start server** first and leave its terminal running. Then run
 **Claude CLI: Start assistant** in another terminal. Choose
-`mistral-large-latest` (default), `mistral-small-latest`, `codestral-latest`,
-or **GLM 5.3 Flash (Mistral Hosted)** in the task prompt. LiteLLM exposes the
-proxy on localhost port 4000 while it is running. Proxy authentication is disabled
-with LiteLLM's `dangerously_permit_weak_or_unset_master_key` development
-setting; the Compose port is bound to `127.0.0.1`. Claude Code receives a
-non-secret placeholder bearer token because it expects a gateway credential;
-LiteLLM ignores it when proxy authentication is disabled. Do not expose this
+`mistral-5-nano` (default), `mistral-large-latest`, `mistral-small-latest`,
+`codestral-latest`, `mistral-5-flash`, **GLM 5.3 Flash (Mistral Hosted)**, or
+**GLM 5.4 (Mistral Hosted)** in the task prompt. LiteLLM exposes the proxy on
+localhost port 4000 while it is running. Proxy authentication is disabled with
+LiteLLM's `dangerously_permit_weak_or_unset_master_key` development setting;
+the Compose port is bound to `127.0.0.1`. Claude Code receives a non-secret
+placeholder bearer token because it expects a gateway credential; LiteLLM
+ignores it when proxy authentication is disabled. Do not expose this
 unauthenticated proxy beyond localhost.
 
-The LiteLLM model IDs are `mistral/mistral-large-latest`,
-`mistral/mistral-small-latest`, `mistral/codestral-latest`, and
-`mistral/zai-glm-5-3-flash`. Claude Code is the client here; Mistral hosts
-and serves the selected model.
+The LiteLLM model IDs include `mistral/mistral-large-latest`,
+`mistral/mistral-small-latest`, `mistral/codestral-latest`,
+`mistral/mistral-5-nano`, `mistral/mistral-5-flash`,
+`mistral/zai-glm-5-3-flash`, and `mistral/zai-glm-5-4`. Claude Code is the
+client here; Mistral hosts and serves the selected model.
 
 To test the proxy-to-Mistral connection, run this from a second shell in the
 container while LiteLLM is running:
@@ -230,16 +239,17 @@ This sends a real Mistral request and may incur PAYG charges. A `401` with
 that credential and restart LiteLLM. Repeated failed requests may then produce
 a `429` while LiteLLM cools down the failed deployment. To test a different
 model, replace the request's `model` with `mistral-small-latest`,
-`codestral-latest`, or `zai-glm-5-3-flash`.
+`codestral-latest`, `mistral-5-nano`, `mistral-5-flash`,
+`zai-glm-5-3-flash`, or `zai-glm-5-4`.
 
 #### Open WebUI
 
 Open WebUI connects directly to Mistral's OpenAI-compatible API; it does not
 depend on the LiteLLM server. It uses the pinned slim image because inference
-runs remotely at Mistral, not in this container. `mistral-small-latest` is the
-default model for new chats; other available models remain selectable in the
-model menu. The **Open WebUI: Start** VS Code task builds and starts its
-separate container, prompts for the vault
+runs remotely at Mistral, not in this container. `mistral-5-nano` is the
+default model for new chats; other models remain selectable in the model menu
+when exposed by the Mistral models API. The **Open WebUI: Start** VS Code task
+builds and starts its separate container, prompts for the vault
 passphrase without echoing it, and reads the existing `mistral/api_key`
 credential shared with LiteLLM.
 The key is passed to the running Open WebUI process only. It is not stored in

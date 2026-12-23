@@ -18,3 +18,15 @@ model_list:
     litellm_params:
       model: mistral/zai-glm-5-3-flash
       api_key: os.environ/MISTRAL_API_KEY
+  - model_name: mistral-5-nano
+    litellm_params:
+      model: mistral/mistral-5-nano
+      api_key: os.environ/MISTRAL_API_KEY
+  - model_name: mistral-5-flash
+    litellm_params:
+      model: mistral/mistral-5-flash
+      api_key: os.environ/MISTRAL_API_KEY
+  - model_name: zai-glm-5-4
+    litellm_params:
+      model: mistral/zai-glm-5-4
+      api_key: os.environ/MISTRAL_API_KEY
