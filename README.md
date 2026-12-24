@@ -246,8 +246,9 @@ model, replace the request's `model` with `mistral-small-latest`,
 #### Open WebUI
 
 Open WebUI connects directly to Mistral's OpenAI-compatible API; it does not
-depend on the LiteLLM server. It uses the pinned Open WebUI v0.14.3 slim image
-because inference runs remotely at Mistral, not in this container.
+depend on the LiteLLM server. It uses the pinned Open WebUI v0.14.3 image.
+The full image is required for Open WebUI's built-in DuckDuckGo provider; the
+slim image disables that provider even if its Python package is installed.
 `mistral-small-latest` is the default model for new chats; other available
 models remain selectable in the model menu. The **Open WebUI: Start** VS Code
 task builds and starts its
@@ -258,8 +259,14 @@ The key is passed to the running Open WebUI process only. It is not stored in
 Compose configuration or Open WebUI's persistent settings. Open WebUI is
 available at <http://localhost:3000> and is bound to this computer's loopback
 interface only. CORS is limited to the localhost origins. Its Compose network
-is separate from the `ai` service; the only model-provider traffic is outbound
-HTTPS to Mistral.
+is separate from the `ai` service. Model inference goes directly to Mistral;
+web search and page loading also require outbound network access.
+
+Web search uses Open WebUI's DDGS (`duckduckgo`) provider with its default
+backend selection. No search API key or extra service is required. Enable the
+**Web Search** capability for `mistral-5-nano` under **Admin Settings > Models**
+to make the per-chat switch available in the **+** menu. DDGS may throttle
+automated requests.
 
 `ENABLE_PERSISTENT_CONFIG=False` is required so the vault-fed API key remains
 environment-only. As a trade-off, changes to Admin settings that Open WebUI
