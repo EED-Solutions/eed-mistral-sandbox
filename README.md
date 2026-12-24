@@ -148,6 +148,13 @@ Vibe's existing Mistral sign-in; no API key is stored in this file. Restart
 Vibe from the workspace to load the presets. The project must be trusted for
 Vibe to load project-level configuration.
 
+The `add-new-models` skill keeps model integrations in sync; the
+`update-ai-tools` skill guides application-version upgrades for Open WebUI,
+Vibe, and Claude CLI. Vibe and GitHub Copilot discover these under
+`.agents/skills`; Claude Code discovers their entries under `.claude/skills`.
+Invoke `/update-ai-tools` in Vibe or Claude Code, or ask Copilot to use the
+skill.
+
 The container also includes `eza`, `fzf`, and Starship. Starship is the default
 prompt in interactive Bash shells; fzf's Bash key bindings are loaded on shell
 startup (for example, `Ctrl+R` for history search and `Ctrl+T` for file
@@ -235,10 +242,11 @@ model, replace the request's `model` with `mistral-small-latest`,
 #### Open WebUI
 
 Open WebUI connects directly to Mistral's OpenAI-compatible API; it does not
-depend on the LiteLLM server. It uses the pinned slim image because inference
-runs remotely at Mistral, not in this container. `mistral-small-latest` is the
-default model for new chats; other available models remain selectable in the
-model menu. The **Open WebUI: Start** VS Code task builds and starts its
+depend on the LiteLLM server. It uses the pinned Open WebUI v0.14.3 slim image
+because inference runs remotely at Mistral, not in this container.
+`mistral-small-latest` is the default model for new chats; other available
+models remain selectable in the model menu. The **Open WebUI: Start** VS Code
+task builds and starts its
 separate container, prompts for the vault
 passphrase without echoing it, and reads the existing `mistral/api_key`
 credential shared with LiteLLM.
