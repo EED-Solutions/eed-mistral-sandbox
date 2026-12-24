@@ -143,9 +143,10 @@ Vibe keeps its own sign-in state in the local Docker volume. Its authentication
 is independent of the encrypted vault used by the LiteLLM task.
 
 The project-level `.vibe/config.toml` adds Codestral, Mistral Large, Mistral
-Small, and GLM 5.3 Flash (Mistral Hosted) as selectable model presets. It uses
-Vibe's existing Mistral sign-in; no API key is stored in this file. Restart
-Vibe from the workspace to load the presets. The project must be trusted for
+Small, Mistral 5 Nano, Mistral 5 Flash, GLM 5.3 Flash, and GLM 5.4 (Mistral
+Hosted) as selectable model presets. It uses Vibe's existing Mistral sign-in;
+no API key is stored in this file. Restart Vibe from the workspace to load the
+presets. Mistral 5 Nano is the project default. The project must be trusted for
 Vibe to load project-level configuration.
 
 The `add-new-models` skill keeps model integrations in sync; the
@@ -208,19 +209,21 @@ workspace.
 
 Run **LiteLLM: Start server** first and leave its terminal running. Then run
 **Claude CLI: Start assistant** in another terminal. Choose
-`mistral-large-latest` (default), `mistral-small-latest`, `codestral-latest`,
-or **GLM 5.3 Flash (Mistral Hosted)** in the task prompt. LiteLLM exposes the
-proxy on localhost port 4000 while it is running. Proxy authentication is disabled
-with LiteLLM's `dangerously_permit_weak_or_unset_master_key` development
-setting; the Compose port is bound to `127.0.0.1`. Claude Code receives a
-non-secret placeholder bearer token because it expects a gateway credential;
-LiteLLM ignores it when proxy authentication is disabled. Do not expose this
+`mistral-5-nano` (default), `mistral-large-latest`, `mistral-small-latest`,
+`codestral-latest`, `mistral-5-flash`, **GLM 5.3 Flash (Mistral Hosted)**, or
+**GLM 5.4 (Mistral Hosted)** in the task prompt. LiteLLM exposes the proxy on
+localhost port 4000 while it is running. Proxy authentication is disabled with
+LiteLLM's `dangerously_permit_weak_or_unset_master_key` development setting;
+the Compose port is bound to `127.0.0.1`. Claude Code receives a non-secret
+placeholder bearer token because it expects a gateway credential; LiteLLM
+ignores it when proxy authentication is disabled. Do not expose this
 unauthenticated proxy beyond localhost.
 
-The LiteLLM model IDs are `mistral/mistral-large-latest`,
-`mistral/mistral-small-latest`, `mistral/codestral-latest`, and
-`mistral/zai-glm-5-3-flash`. Claude Code is the client here; Mistral hosts
-and serves the selected model.
+The LiteLLM model IDs include `mistral/mistral-large-latest`,
+`mistral/mistral-small-latest`, `mistral/codestral-latest`,
+`mistral/mistral-5-nano`, `mistral/mistral-5-flash`,
+`mistral/zai-glm-5-3-flash`, and `mistral/zai-glm-5-4`. Claude Code is the
+client here; Mistral hosts and serves the selected model.
 
 To test the proxy-to-Mistral connection, run this from a second shell in the
 container while LiteLLM is running:
@@ -237,7 +240,8 @@ This sends a real Mistral request and may incur PAYG charges. A `401` with
 that credential and restart LiteLLM. Repeated failed requests may then produce
 a `429` while LiteLLM cools down the failed deployment. To test a different
 model, replace the request's `model` with `mistral-small-latest`,
-`codestral-latest`, or `zai-glm-5-3-flash`.
+`codestral-latest`, `mistral-5-nano`, `mistral-5-flash`,
+`zai-glm-5-3-flash`, or `zai-glm-5-4`.
 
 #### Open WebUI
 
