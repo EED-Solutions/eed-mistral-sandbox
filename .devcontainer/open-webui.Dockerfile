@@ -1,4 +1,4 @@
-FROM ghcr.io/open-webui/open-webui:v0.13.5-slim
+FROM ghcr.io/open-webui/open-webui:v0.14.3-slim
 
 USER root
 

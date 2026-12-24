@@ -3,6 +3,8 @@ FROM ghcr.io/astral-sh/uv:python3.13-bookworm-slim
 WORKDIR /workspace
 
 ARG TARGETARCH
+ARG CLAUDE_CODE_VERSION=2.1.357
+ARG MISTRAL_VIBE_VERSION=3.2.9
 
 RUN set -eux; \
     apt-get update; \
@@ -129,8 +131,10 @@ ENV PATH="/home/vscode/.local/bin:${PATH}"
 USER vscode
 RUN set -eux; \
     curl -fsSL https://claude.ai/install.sh -o /tmp/install-claude.sh; \
-    bash /tmp/install-claude.sh; \
+    bash /tmp/install-claude.sh "${CLAUDE_CODE_VERSION}"; \
     rm /tmp/install-claude.sh; \
     claude --version
+ENV DISABLE_UPDATES=1
 RUN duckdb -c "INSTALL encodings; INSTALL excel; INSTALL httpfs; INSTALL quack; INSTALL sqlite; INSTALL ducklake" && \
-    uv tool install mistral-vibe
+    uv tool install "mistral-vibe==${MISTRAL_VIBE_VERSION}" && \
+    vibe --version
