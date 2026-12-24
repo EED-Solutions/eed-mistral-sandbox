@@ -36,8 +36,10 @@ services:
     environment:
       CORS_ALLOW_ORIGIN: "http://localhost:3000;http://127.0.0.1:3000"
       DEFAULT_MODELS: mistral-5-nano
+      ENABLE_WEB_SEARCH: "True"
       ENABLE_PERSISTENT_CONFIG: "False"
       OPENAI_API_BASE_URLS: https://api.mistral.ai/v1
+      WEB_SEARCH_ENGINE: duckduckgo
       WEBUI_SECRET_KEY_FILE: /app/backend/data/.webui_secret_key
     volumes:
       - open-webui-data:/app/backend/data
