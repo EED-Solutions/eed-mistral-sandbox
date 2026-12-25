@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from eed_package_template import hello_world
+from eed_mistral_sandbox import hello_world
 
 
 def test_hello_world(cfg_test: dict[str, Path]) -> None:

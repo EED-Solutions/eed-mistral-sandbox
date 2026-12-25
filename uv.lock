@@ -746,11 +746,15 @@ wheels = [
 
 [[package]]
 name = "eed-basic-utils"
-version = "1.1.0"
-source = { git = "https://github.com/EED-Solutions/eed_basic_utils#24ce7030d42ab19499e995b93ba90b7fa97e45d9" }
+version = "0.2.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/3d/36/4b69b4b3471e93c16756e7d681644fc84f8f1a35f27470b9b888b98f88d3/eed_basic_utils-0.2.0.tar.gz", hash = "sha256:e8c962c345bd189d44a74f44aa533c1752225bc042ec30e9f8c27ee83b2362de", size = 28796, upload-time = "2026-12-14T04:49:17.376Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/71/87/d08b3d8eb65ad864b804f35cc0e1023d6c168c46e042566b1abd4ce913be/eed_basic_utils-0.2.0-py3-none-any.whl", hash = "sha256:444a0fdea8996a97d449b795a791a6a6701eedfb49cdfd0d0ec355a7c36d5270", size = 4919, upload-time = "2026-12-14T04:49:16.201Z" },
+]
 
 [[package]]
-name = "eed-package-template"
+name = "eed-mistral-sandbox"
 version = "0.2.0"
 source = { editable = "." }
 dependencies = [
@@ -760,8 +764,11 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "litellm", extra = ["proxy"] },
+    { name = "pillow" },
     { name = "playwright" },
     { name = "pre-commit" },
+    { name = "pypdf" },
+    { name = "pytesseract" },
     { name = "pytest" },
     { name = "pytest-cov" },
     { name = "ruff" },
@@ -773,13 +780,16 @@ input-processing = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "eed-basic-utils", git = "https://github.com/EED-Solutions/eed_basic_utils" }]
+requires-dist = [{ name = "eed-basic-utils" }]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "litellm", extras = ["proxy"], specifier = ">=1.109.1" },
+    { name = "pillow", specifier = "==13.0.0" },
     { name = "playwright", specifier = "==1.65.2" },
     { name = "pre-commit", specifier = ">=4.2.0" },
+    { name = "pypdf", specifier = "==7.2.0" },
+    { name = "pytesseract", specifier = "==0.3.13" },
     { name = "pytest", specifier = ">=8.4.1" },
     { name = "pytest-cov", specifier = ">=6.2.1" },
     { name = "ruff", specifier = "==0.12.3" },
