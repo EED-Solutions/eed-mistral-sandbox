@@ -1,5 +1,5 @@
 [project]
-name = "eed-package-template"
+name = "eed-mistral-sandbox"
 version = "0.2.0"
 description = "Add your description here"
 readme = "README.md"
@@ -31,7 +31,10 @@ input-processing = [
 ]
 
 [project.scripts]
-hello_world = "eed_package_template.hello_world:hello_world"
+hello_world = "eed_mistral_sandbox.hello_world:hello_world"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/eed_mistral_sandbox"]
 
 [tool.ruff]
 # Set the maximum line length to 79.
@@ -53,6 +56,3 @@ select = [
     "I",
 ]
 ignore = ["E501"]  # Line too long (let black handle this)
-
-[tool.uv.sources]
-eed-basic-utils = { git = "https://github.com/EED-Solutions/eed_basic_utils" }
