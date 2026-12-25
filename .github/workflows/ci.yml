@@ -20,4 +20,4 @@ jobs:
     name: Run Pytests with Coverage
     uses: EED-Solutions/eed_reusable_workflows/.github/workflows/callable_pytests_cov.yml@main
     with:
-      package_name: eed_package_template
+      package_name: eed_mistral_sandbox
