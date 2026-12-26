@@ -1,18 +1,24 @@
 FROM ghcr.io/open-webui/open-webui:v0.14.3-slim
 
+COPY --from=ghcr.io/astral-sh/uv:0.10.9 /uv /bin/uv
+
 USER root
 
+COPY pyproject.toml uv.lock README.md /tmp/shared-python/
+COPY .devcontainer/export-input-processing-requirements.sh /usr/local/bin/
+
 RUN set -eux; \
+    bash /usr/local/bin/export-input-processing-requirements.sh \
+        /tmp/shared-python /tmp/shared-python/requirements.txt; \
+    python3 -m pip install --no-cache-dir --require-hashes \
+        -r /tmp/shared-python/requirements.txt; \
+    rm -rf /tmp/shared-python /usr/local/bin/export-input-processing-requirements.sh /bin/uv; \
     apt-get update; \
     apt-get install -y --no-install-recommends \
         tesseract-ocr \
         tesseract-ocr-deu \
         tesseract-ocr-eng; \
     rm -rf /var/lib/apt/lists/*; \
-    python3 -m pip install --no-cache-dir \
-        pypdf==7.2.0 \
-        Pillow==13.0.0 \
-        pytesseract==0.3.13; \
     curl -fsSL https://install.duckdb.org -o /tmp/install-duckdb.sh; \
     DUCKDB_VERSION=2.0.1 sh /tmp/install-duckdb.sh; \
     install -m 0755 /root/.duckdb/cli/2.0.1/duckdb /usr/local/bin/duckdb; \
