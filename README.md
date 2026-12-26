@@ -3,7 +3,7 @@
 ## Sandbox container image
 
 Version tags matching `X.Y.Z` publish the development container image to
-`ghcr.io/eed85/eed-mistral-sandbox:X.Y.Z`. The image is built from
+`ghcr.io/eed-solutions/eed-mistral-sandbox:X.Y.Z`. The image is built from
 `.devcontainer/Dockerfile` and contains the base Mistral Vibe environment; wiki
 tools and wiki content belong in separate repositories.
 
