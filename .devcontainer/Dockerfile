@@ -67,11 +67,15 @@ RUN set -eux; \
     rm /tmp/eza.tar.gz; \
     curl -fsSL https://starship.rs/install.sh | sh -s -- --yes --bin-dir /usr/local/bin
 
+COPY .devcontainer/shared-linux-tools.env /tmp/shared-linux-tools.env
+
 RUN set -eux; \
+    DUCKDB_VERSION="$(tr -d '\r' < /tmp/shared-linux-tools.env | sed -n 's/^DUCKDB_VERSION=//p')"; \
+    export DUCKDB_VERSION; \
     curl -fsSL https://install.duckdb.org -o /tmp/install-duckdb.sh; \
-    DUCKDB_VERSION=2.0.1 sh /tmp/install-duckdb.sh; \
-    install -m 0755 /root/.duckdb/cli/2.0.1/duckdb /usr/local/bin/duckdb; \
-    rm /tmp/install-duckdb.sh; \
+    sh /tmp/install-duckdb.sh; \
+    install -m 0755 "/root/.duckdb/cli/${DUCKDB_VERSION}/duckdb" /usr/local/bin/duckdb; \
+    rm /tmp/install-duckdb.sh /tmp/shared-linux-tools.env; \
     duckdb --version
 
 # Playwright-Browser ins Image backen; das Python-Package selbst kommt

@@ -25,8 +25,8 @@ jobs:
             "$RUNNER_TEMP/input-processing-requirements.txt"
           test -s "$RUNNER_TEMP/input-processing-requirements.txt"
 
-      - name: Check container image tags
-        run: bash .devcontainer/check-image-version-sync.sh
+      - name: Check shared container tools and image tags
+        run: bash .devcontainer/check-container-sync.sh
 
   lint:
     name: Run Ruff
