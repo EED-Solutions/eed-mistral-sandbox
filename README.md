@@ -152,10 +152,11 @@ Vibe to load project-level configuration.
 
 The `add-new-models` skill keeps model integrations in sync; the
 `update-ai-tools` skill guides application-version upgrades for Open WebUI,
-Vibe, and Claude CLI. Vibe and GitHub Copilot discover these under
-`.agents/skills`; Claude Code discovers their entries under `.claude/skills`.
-Invoke `/update-ai-tools` in Vibe or Claude Code, or ask Copilot to use the
-skill.
+Vibe, and Claude CLI; and `update-shared-python-dependencies` adds, updates, or
+removes Python packages shared by the development and Open WebUI images.
+Vibe and GitHub Copilot discover these under `.agents/skills`; Claude Code
+discovers their entries under `.claude/skills`. Invoke a skill by name in Vibe
+or Claude Code, or ask Copilot to use it.
 
 The container also includes `eza`, `fzf`, and Starship. Starship is the default
 prompt in interactive Bash shells; fzf's Bash key bindings are loaded on shell

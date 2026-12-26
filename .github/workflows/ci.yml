@@ -8,6 +8,26 @@ on:
   workflow_dispatch:
 
 jobs:
+  shared-python-dependencies:
+    name: Validate shared Python dependency export
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: EED-Solutions/eed_composite_actions/.github/actions/checkout_code@main
+
+      - name: Install uv
+        uses: EED-Solutions/eed_composite_actions/.github/actions/install_uv@main
+
+      - name: Export locked input-processing dependencies
+        run: |
+          bash .devcontainer/export-input-processing-requirements.sh \
+            "$GITHUB_WORKSPACE" \
+            "$RUNNER_TEMP/input-processing-requirements.txt"
+          test -s "$RUNNER_TEMP/input-processing-requirements.txt"
+
+      - name: Check shared container tools and image tags
+        run: bash .devcontainer/check-container-sync.sh
+
   lint:
     name: Run Ruff
     uses: EED-Solutions/eed_reusable_workflows/.github/workflows/callable_ruff.yml@main
