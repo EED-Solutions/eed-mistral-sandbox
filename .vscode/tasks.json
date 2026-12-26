@@ -170,36 +170,17 @@
       "problemMatcher": []
     },
     {
-      "label": "Open WebUI: Prepare container",
-      "type": "shell",
-      "command": "docker",
-      "args": ["compose", "up", "--build", "--detach", "open-webui"],
+      "label": "Open WebUI: Start",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-File",
+        "${workspaceFolder}\\start-open-webui.ps1"
+      ],
       "options": {
         "cwd": "${workspaceFolder}"
       },
-      "problemMatcher": []
-    },
-    {
-      "label": "Open WebUI: Start",
-      "type": "shell",
-      "command": "docker",
-      "args": [
-        "compose",
-        "exec",
-        "--interactive",
-        "--tty",
-        "open-webui",
-        "bash",
-        "/usr/local/bin/open-webui-entrypoint"
-      ],
-      "options": {
-        "cwd": "${workspaceFolder}",
-        "env": {
-          "MSYS_NO_PATHCONV": "1"
-        }
-      },
-      "dependsOn": "Open WebUI: Prepare container",
-      "dependsOrder": "sequence",
       "runOptions": {
         "instanceLimit": 1
       },

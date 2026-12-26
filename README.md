@@ -130,7 +130,8 @@ stopping, and starting the service. **Docker: Stop and remove
 container (keep data)** runs `docker compose down`; it preserves the named Vibe
 and Open WebUI volumes. Each run of **Mistral Vibe: Start assistant** or
 **Claude CLI: Start assistant** opens a new terminal. Switch between their
-terminals in VS Code's Terminal panel.
+terminals in VS Code's Terminal panel. To launch Open WebUI from File Explorer,
+double-click `start-open-webui.cmd` in the repository root.
 
 Mistral Vibe is the interactive coding assistant CLI, similar in purpose to
 Claude Code. Start it in the project from the container:
@@ -251,10 +252,10 @@ The full image is required for Open WebUI's built-in DuckDuckGo provider; the
 slim image disables that provider even if its Python package is installed.
 `mistral-small-latest` is the default model for new chats; other available
 models remain selectable in the model menu. The **Open WebUI: Start** VS Code
-task builds and starts its
-separate container, prompts for the vault
-passphrase without echoing it, and reads the existing `mistral/api_key`
-credential shared with LiteLLM.
+task and `start-open-webui.cmd` launcher start Docker Desktop if needed, build
+and start the separate container, then prompt for the vault passphrase without
+echoing it and read the existing `mistral/api_key` credential shared with
+LiteLLM. The default browser opens automatically when Open WebUI is reachable.
 The key is passed to the running Open WebUI process only. It is not stored in
 Compose configuration or Open WebUI's persistent settings. Open WebUI is
 available at <http://localhost:3000> and is bound to this computer's loopback
@@ -278,9 +279,9 @@ No additional key or vault entry is needed: Open WebUI reads the existing
 LiteLLM. Both apps therefore share the key's usage limits and revocation; using
 a separate Mistral key would allow independent rotation and usage tracking.
 
-**Open WebUI: Start** creates the container in the background, then runs the
+The Open WebUI launcher creates the container in the background, then runs the
 vault-unlock prompt and WebUI server through an interactive container session.
-Keep that task terminal open while using Open WebUI at <http://localhost:3000>.
+Keep its terminal open while using Open WebUI at <http://localhost:3000>.
 Create the first Open WebUI account in the browser; it is separate from
 Vibe/Claude authentication. Use **Open WebUI: Stop** to stop the service
 container. Ctrl+C stops the foreground server; run the Stop task afterwards
