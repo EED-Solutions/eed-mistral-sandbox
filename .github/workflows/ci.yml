@@ -25,6 +25,9 @@ jobs:
             "$RUNNER_TEMP/input-processing-requirements.txt"
           test -s "$RUNNER_TEMP/input-processing-requirements.txt"
 
+      - name: Check container image tags
+        run: bash .devcontainer/check-image-version-sync.sh
+
   lint:
     name: Run Ruff
     uses: EED-Solutions/eed_reusable_workflows/.github/workflows/callable_ruff.yml@main

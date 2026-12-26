@@ -1,6 +1,6 @@
 FROM ghcr.io/open-webui/open-webui:v0.14.3-slim
 
-COPY --from=ghcr.io/astral-sh/uv:0.10.9 /uv /bin/uv
+COPY --from=ghcr.io/astral-sh/uv:python3.13-bookworm-slim /usr/local/bin/uv /bin/uv
 
 USER root
 

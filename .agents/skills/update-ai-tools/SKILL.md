@@ -16,6 +16,10 @@ requested version or target is unclear, ask the user before proceeding.
   `.devcontainer/open-webui.Dockerfile` and the local image tag in
   `docker-compose.yml` on the same version. Preserve the `-slim` upstream
   variant and rebuild/recreate only the `open-webui` service.
+- **uv image:** The `ai` base image tag in `.devcontainer/Dockerfile` and the
+  uv binary source tag in `.devcontainer/open-webui.Dockerfile` must match.
+  Weekly Dependabot checks raise PRs for available Docker image updates; CI
+  rejects mismatched uv tags and mismatched Open WebUI base/local tags.
 - **Claude Code CLI:** The installer is run in `.devcontainer/Dockerfile`.
   Keep `CLAUDE_CODE_VERSION` pinned to an exact release and pass it to the
   official installer. Keep `DISABLE_UPDATES=1` so the installed CLI does not
@@ -46,7 +50,7 @@ networking, and persistent data mounts intact.
 1. Confirm the requested release exists in the upstream project and its
    container, package, or installer supports exact-version installation.
 2. Update every version pin for that tool; keep the Open WebUI base and local
-   image tags synchronized.
+   image tags synchronized. Keep both uv image tags identical.
 3. Run `docker compose config` and build the affected image. Recreate only the
    relevant service after checking that doing so will not interrupt active
    sessions.
