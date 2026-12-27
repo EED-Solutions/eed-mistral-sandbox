@@ -1,0 +1,62 @@
+name: Update shared Python dependencies
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-shared-python-dependencies
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Update shared dependency pins
+        run: python .github/scripts/update_shared_python_dependencies.py
+
+      - name: Validate dependency updates
+        run: |
+          uv lock --check
+          uv run --frozen pytest \
+            tests/test_read_input.py \
+            tests/test_open_webui_input_tools.py \
+            tests/test_container_sync.py
+          bash .devcontainer/export-input-processing-requirements.sh \
+            . "$RUNNER_TEMP/input-processing-requirements.txt"
+          test -s "$RUNNER_TEMP/input-processing-requirements.txt"
+
+      - name: Create or update pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: automation/update-shared-python-dependencies
+          delete-branch: true
+          add-paths: |
+            pyproject.toml
+            uv.lock
+          commit-message: "chore: update shared Python dependencies"
+          title: "chore: update shared Python dependencies"
+          body: |
+            Automated weekly update of the shared `input-processing` group.
+
+            The workflow updates exact pins from PyPI, refreshes `uv.lock`,
+            and validates the focused tests and Open WebUI requirements export.
