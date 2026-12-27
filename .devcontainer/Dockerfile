@@ -142,3 +142,26 @@ ENV DISABLE_UPDATES=1
 RUN duckdb -c "INSTALL encodings; INSTALL excel; INSTALL httpfs; INSTALL quack; INSTALL sqlite; INSTALL ducklake" && \
     uv tool install "mistral-vibe==${MISTRAL_VIBE_VERSION}" && \
     vibe --version
+
+USER root
+COPY LICENSE THIRD_PARTY_NOTICES.md /usr/share/licenses/eed-mistral-sandbox/
+COPY .devcontainer/shared-linux-tools.env /tmp/shared-linux-tools-license.env
+RUN set -eux; \
+    licenses=/usr/share/licenses/eed-mistral-sandbox/third-party; \
+    mkdir -p "$licenses/duckdb" "$licenses/eza" "$licenses/starship" "$licenses/uv"; \
+    duckdb_version="$(tr -d '\r' < /tmp/shared-linux-tools-license.env | sed -n 's/^DUCKDB_VERSION=//p')"; \
+    curl -fsSL "https://raw.githubusercontent.com/duckdb/duckdb/v${duckdb_version}/LICENSE" \
+        -o "$licenses/duckdb/LICENSE"; \
+    curl -fsSL https://raw.githubusercontent.com/eza-community/eza/v0.23.5/LICENSE.txt \
+        -o "$licenses/eza/LICENSE.txt"; \
+    starship_version="$(starship --version | sed -n 's/^starship \([^ ]*\).*/\1/p')"; \
+    test -n "$starship_version"; \
+    curl -fsSL "https://raw.githubusercontent.com/starship/starship/v${starship_version}/LICENSE" \
+        -o "$licenses/starship/LICENSE"; \
+    uv_version="$(uv --version | awk '{print $2}')"; \
+    curl -fsSL "https://raw.githubusercontent.com/astral-sh/uv/${uv_version}/LICENSE-MIT" \
+        -o "$licenses/uv/LICENSE-MIT"; \
+    curl -fsSL "https://raw.githubusercontent.com/astral-sh/uv/${uv_version}/LICENSE-APACHE" \
+        -o "$licenses/uv/LICENSE-APACHE"; \
+    rm /tmp/shared-linux-tools-license.env
+USER vscode

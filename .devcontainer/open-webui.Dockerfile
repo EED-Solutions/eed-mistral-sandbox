@@ -9,6 +9,12 @@ COPY .devcontainer/shared-linux-tools.env /tmp/shared-linux-tools.env
 COPY .devcontainer/export-input-processing-requirements.sh /usr/local/bin/
 
 RUN set -eux; \
+    uv_version="$(uv --version | awk '{print $2}')"; \
+    mkdir -p /usr/share/licenses/eed-mistral-sandbox/third-party/uv; \
+    curl -fsSL "https://raw.githubusercontent.com/astral-sh/uv/${uv_version}/LICENSE-MIT" \
+        -o /usr/share/licenses/eed-mistral-sandbox/third-party/uv/LICENSE-MIT; \
+    curl -fsSL "https://raw.githubusercontent.com/astral-sh/uv/${uv_version}/LICENSE-APACHE" \
+        -o /usr/share/licenses/eed-mistral-sandbox/third-party/uv/LICENSE-APACHE; \
     bash /usr/local/bin/export-input-processing-requirements.sh \
         /tmp/shared-python /tmp/shared-python/requirements.txt; \
     python3 -m pip install --no-cache-dir --require-hashes \
@@ -33,3 +39,15 @@ RUN sed -i 's/\r$//' /usr/local/bin/open-webui-entrypoint && \
     chmod 0755 /usr/local/bin/open-webui-entrypoint
 
 CMD ["bash", "/usr/local/bin/open-webui-entrypoint"]
+
+COPY LICENSE THIRD_PARTY_NOTICES.md /usr/share/licenses/eed-mistral-sandbox/
+COPY .devcontainer/shared-linux-tools.env /tmp/shared-linux-tools-license.env
+RUN set -eux; \
+    licenses=/usr/share/licenses/eed-mistral-sandbox/third-party; \
+    mkdir -p "$licenses/duckdb" "$licenses/open-webui"; \
+    duckdb_version="$(tr -d '\r' < /tmp/shared-linux-tools-license.env | sed -n 's/^DUCKDB_VERSION=//p')"; \
+    curl -fsSL "https://raw.githubusercontent.com/duckdb/duckdb/v${duckdb_version}/LICENSE" \
+        -o "$licenses/duckdb/LICENSE"; \
+    curl -fsSL https://raw.githubusercontent.com/open-webui/open-webui/v0.14.3/LICENSE \
+        -o "$licenses/open-webui/LICENSE"; \
+    rm /tmp/shared-linux-tools-license.env
