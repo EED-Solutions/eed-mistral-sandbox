@@ -14,6 +14,19 @@ The Open WebUI image exports and installs that same locked group through
 `.devcontainer/export-input-processing-requirements.sh`. Do not add package
 version pins for these dependencies directly to `.devcontainer/open-webui.Dockerfile`.
 
+## Check all shared packages
+
+1. Read the direct pins from the `input-processing` group in `pyproject.toml`
+   and include transitive packages when checking the exported requirements.
+2. Run `uv lock --check`, then export the group with
+   `bash .devcontainer/export-input-processing-requirements.sh . <output-file>`.
+3. Compare the locked versions with upstream release metadata, such as the
+   PyPI JSON API, and review release notes for newer versions. Do not use
+   `uv list`; it is not a uv subcommand. Use `uv pip list` only to inspect an
+   installed environment.
+4. Report current versions, available updates, and compatibility notes without
+   changing files during an audit.
+
 ## Add or update a shared package
 
 1. Confirm the package is needed in both containers. Check the requested
