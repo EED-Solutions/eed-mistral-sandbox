@@ -26,7 +26,7 @@ dev = [
     "ruff==0.12.3",
 ]
 input-processing = [
-    "pypdf==7.2.0",
+    "pypdf==7.4.2",
     "Pillow==13.0.0",
     "pytesseract==0.3.13",
 ]
