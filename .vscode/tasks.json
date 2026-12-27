@@ -264,6 +264,16 @@
       "problemMatcher": []
     },
     {
+      "label": "Open WebUI: Recreate container",
+      "type": "shell",
+      "command": "docker",
+      "args": ["compose", "up", "-d", "--force-recreate", "open-webui"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
       "label": "Mistral Vibe: Kill all sessions",
       "type": "shell",
       "command": "docker",
