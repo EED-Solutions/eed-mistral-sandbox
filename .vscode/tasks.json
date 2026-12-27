@@ -98,9 +98,19 @@
       "label": "Mistral Vibe: Start assistant",
       "type": "shell",
       "command": "docker",
-      "args": ["compose", "exec", "ai", "vibe"],
+      "args": [
+        "compose",
+        "exec",
+        "ai",
+        "bash",
+        "/workspace/.devcontainer/run-ai-cli.sh",
+        "vibe"
+      ],
       "options": {
-        "cwd": "${workspaceFolder}"
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "MSYS_NO_PATHCONV": "1"
+        }
       },
       "runOptions": {
         "instanceLimit": 10
@@ -122,10 +132,15 @@
         "--env",
         "VIBE_TOKEN_STORE=memory",
         "ai",
+        "bash",
+        "/workspace/.devcontainer/run-ai-cli.sh",
         "vibe"
       ],
       "options": {
-        "cwd": "${workspaceFolder}"
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "MSYS_NO_PATHCONV": "1"
+        }
       },
       "runOptions": {
         "instanceLimit": 10
@@ -219,15 +234,14 @@
     },
     {
       "label": "Open WebUI: Start",
-      "type": "process",
-      "command": "powershell.exe",
-      "args": [
-        "-NoProfile",
-        "-File",
-        "${workspaceFolder}\\start-open-webui.ps1"
-      ],
+      "type": "shell",
+      "command": "bash",
+      "args": ["start-open-webui.sh"],
       "options": {
-        "cwd": "${workspaceFolder}"
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "MSYS_NO_PATHCONV": "1"
+        }
       },
       "runOptions": {
         "instanceLimit": 1

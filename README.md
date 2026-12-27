@@ -1,217 +1,98 @@
 # eed-mistral-sandbox
 
-## Sandbox container image
+Run secure, private, and cost-efficient AI models on your Windows PC — built for developers and everyday users alike.
 
-Version tags matching `X.Y.Z` publish the development container image to
-`ghcr.io/eed-solutions/eed-mistral-sandbox:X.Y.Z`. The image is built from
-`.devcontainer/Dockerfile` and contains the base Mistral Vibe environment; wiki
-tools and wiki content belong in separate repositories.
+- **Secure** — Everything runs sandboxed in Docker containers with tightly limited access to your file system. All tools (Vibe CLI, Claude CLI, Open WebUI) share the same encrypted DuckDB credential vault — your API key is never stored in plain text.
+- **Private** — Powered by Mistral AI on EU-hosted servers. Your data stays in Europe.
+- **Cheap** — Mistral 5 Nano is one of the most cost-efficient models available, rivalling Claude Haiku 5.5 in quality.
+- **Capable** — With Mistral 5 Flash and GLM 5.4 (Mistral Hosted), you get models that compete with Anthropic's frontier models.
+- **Agentic** — The container includes a sandboxed Chromium browser (viewable via noVNC). Combined with the encrypted credential vault, you can build agents that autonomously handle tasks like logging into emails, summarizing, and prioritizing — all within the secure container boundary.
+- **Well-equipped** — Comes with PDF/OCR/image processing libraries, a DuckDB database with Quack and DuckLake extensions, and modern CLI tools (`eza`, `fzf`, `ripgrep`, `gh`, `starship`).
 
-The first published image is private by default. Change the package visibility
-to **Public** in GitHub Packages before using it as a base image in other
-public repositories. To automatically rebuild `eed-wiki-runtime` after a
-version is published, configure a repository secret named
-`WIKI_RUNTIME_DISPATCH_TOKEN` with permission to dispatch workflows in that
-repository. The runtime rebuild workflow can also be started manually.
+Whether you want a coding assistant in your terminal ([Mistral Vibe CLI](https://github.com/mistralai/mistral-vibe), [Claude CLI](https://docs.anthropic.com/en/docs/claude-code) via LiteLLM) or a full chat UI for everyday use ([Open WebUI](https://openwebui.com)), this repo has you covered.
 
-## Creating a New Repository from This Template
+| Open WebUI | Mistral Vibe CLI | Claude CLI |
+| --- | --- | --- |
+| ![Open WebUI](./docs/screenshots/open-webui.png) | ![Vibe CLI](./docs/screenshots/vibe-cli.png) | ![Claude CLI](./docs/screenshots/claude-cli.png) |
 
-1. In the EED-Solutions organization, create a new repository using this template and assign it a new name, such as `eed_my_new_package`.
-2. Create a new branch (e.g., `repo_configuration`).
-3. Rename the directory `src/eed_mistral_sandbox` to match your new package name (e.g., `src/eed_my_new_package`).
-4. Delete the `uv.lock` file.
-5. Update `pyproject.toml` by renaming `eed-mistral-sandbox` to your new package name (e.g., `eed-my-new-package`). Set the version to ``0.1.0`` and update the description.
-6. Set up a virtual environment using `uv`.
-7. Install pre-commit hooks.
-8. Update Readme:
+[Open WebUI docs](https://docs.openwebui.com) · [Vibe CLI docs](https://github.com/mistralai/mistral-vibe) · [Claude Code docs](https://docs.anthropic.com/en/docs/claude-code)
 
-Remove section ``## Creating a New Repository from This Template``
+---
 
+## Getting Started
 
-Add a note indicating the commit ID from which this repository was created, for example:
-   ```
-   - created from this template: https://github.com/EED-Solutions/eed_package_template/releases/tag/0.1.0
-   ```
+This setup prioritizes secure API key handling. Your Mistral key is stored once in an encrypted DuckDB database (`credentials.duckdb`) and shared by all tools — Vibe CLI, Claude CLI, and Open WebUI. It is never stored in plain text or environment files.
 
-9. Use VS Code's find and replace feature to update all instances of `eed_mistral_sandbox` with your new Python package name.
-10. Commit all changes, create a pull request, and ensure all CI pipelines pass.
-11. Update repository settings as needed (e.g., import branch/tag rulesets, general settings). For more information, see [this guide](https://eed-solutions.atlassian.net/wiki/x/BIA8Mw) (private access). Rulesets are documented under ``.github\rulesets`` and can be imported.
-12. Merge the pull request and create the initial release (e.g., `0.1.0`).
+### 1. Get your Mistral API key
 
-## Github actions
+Create a [Mistral AI account](https://console.mistral.ai) with a paid (pay-as-you-go) subscription, then generate an API key in the [Mistral console](https://docs.mistral.ai/getting-started/quickstart/).
 
-Workflows are centraly hosted in EED_Solutions/eed_gha_workflows.
-Please check for more details here.
+> **Recommended:** Pay-as-you-go (PAYG) — you only pay for what you use. Mistral 5 Nano is extremely cheap.
 
-## Development container
+### 2. Install prerequisites
 
-The Dev Container and Docker Compose use the same image, built from
-[`.devcontainer/Dockerfile`](.devcontainer/Dockerfile).
+| Tool | Purpose | Install |
+| --- | --- | --- |
+| **Docker Desktop** | Runs the sandboxed containers | [docker.com](https://www.docker.com/products/docker-desktop/) |
+| **Git** | Clones this repository | [git-scm.com](https://git-scm.com/download/win) |
+| **Git Bash** (Windows) | Runs bash scripts and vault setup | Included with Git for Windows |
+| **DuckDB CLI** | Creates and manages the encrypted credential vault | [duckdb.org](https://duckdb.org/docs/2.0/installation?platform=windows&environment=cli) |
 
-Run these commands in PowerShell from the repository root (the folder
-containing `docker-compose.yml`). The Mistral API key is stored in the
-encrypted, git-ignored `credentials.duckdb` vault; it is not passed via Compose
-or baked into the Docker image.
-
-Build and start the service in the background:
+### 3. Clone the repository
 
 ```powershell
-docker compose build
-docker compose up -d ai
+git clone https://github.com/EED-Solutions/eed-mistral-sandbox.git
+cd eed-mistral-sandbox
 ```
 
-Docker Desktop must be running. Enable **Start Docker Desktop when you sign in**
-in its General settings if you want it available after signing into Windows.
-The container uses `restart: unless-stopped`, so Docker Desktop restarts it
-after a Windows reboot unless you explicitly stopped it.
+### 4. Configure folder access
 
-Manage and connect to the container:
-
-```powershell
-docker compose ps -a          # list this project's containers
-docker ps -a                  # list all containers on this Docker engine
-docker compose exec ai bash   # open a shell in the running container
-docker compose exec ai vibe   # launch the interactive Mistral CLI
-docker compose logs -f ai     # follow container logs
-docker compose restart ai     # restart the service
-docker compose stop ai        # stop it; keeps the container and data
-docker compose start ai       # start a stopped container again
-```
-
-`docker compose up -d ai` also starts (or creates) the service. To remove the
-containers and network while keeping the named Vibe and Open WebUI data
-volumes, use `docker compose down`. **Do not use `docker compose down -v`**
-unless you intend to delete those volumes and their saved local state. With
-the local override, Open WebUI data is in the OneDrive bind mount instead.
-
-In VS Code, choose **Reopen in Container** to use the same Compose service. The
-project files are mounted at `/workspace`; Vibe's `~/.vibe` data is stored in
-a named Docker volume and survives container recreation. The LiteLLM task
-unlocks the credentials vault when it starts; changes to the Mistral key take
-effect the next time that task is started.
-
-To back up one user's Vibe conversations outside Docker, you can bind-mount
-`/home/vscode/.vibe` to that user's folder on a synced drive (for example,
-OneDrive) by adding this to the local-only `docker-compose.override.yml`:
+Create a local `docker-compose.override.yml` file (git-ignored) in the repository root to grant the containers read/write access to specific folders on your PC:
 
 ```yaml
 services:
   ai:
     volumes:
+      # Read-only: input files for the AI to process
       - type: bind
-        source: 'C:/Users/<your-user>/OneDrive/Documents/vibe-data'
-        target: /home/vscode/.vibe
+        source: 'C:/Users/<your-user>/Documents/ai-read'
+        target: /data/read
+        read_only: true
+      # Read/write: output files generated by the AI
+      - type: bind
+        source: 'C:/Users/<your-user>/Documents/ai-write'
+        target: /data/write
+  open-webui:
+    volumes:
+      # The encrypted credential vault (created in next step)
+      - type: bind
+        source: ./credentials.duckdb
+        target: /run/credentials/credentials.duckdb
+        read_only: true
+      # Open WebUI data directory
+      - type: bind
+        source: 'C:/Users/<your-user>/Documents/ai-open-webui'
+        target: /app/backend/data
+      # Read-only input folder for Open WebUI
+      - type: bind
+        source: 'C:/Users/<your-user>/Documents/ai-read'
+        target: /data/read
+        read_only: true
 ```
 
-Replace the example source with an existing folder on your machine. Stop the
-container and copy any existing Vibe data from the `vibe-home` Docker volume
-into it before switching; Compose does not migrate that data automatically.
-Keep this folder private to that user and avoid using it concurrently from
-multiple Vibe instances. A sync service can provide off-device backup, but
-check that it has finished syncing before relying on a recent conversation
-being backed up.
+Replace the paths with folders on your own machine. Create these folders before starting the containers.
 
-### VS Code tasks on Windows
+### 5. Set up the encrypted credential vault
 
-The repository includes Docker management tasks in `.vscode/tasks.json`. To run
-them against Docker Desktop on Windows, open the repository in a regular local
-VS Code window (not a window attached to the Dev Container). Tasks run where
-the current VS Code workspace runs; in a Dev Container window, they would run
-inside that container instead.
-
-Open **Terminal > Run Task...** or press `Ctrl+Shift+P` and choose **Tasks: Run
-Task**. **Docker: Start development container** first starts Docker Desktop,
-waits for its engine, then builds and starts the service. You can also run
-**Docker: Start Docker Desktop** on its own. Other tasks include building the
-image, listing containers, following logs, opening a container shell,
-launching Vibe normally or with temporary memory-only OAuth tokens, stopping
-all Vibe sessions (requires typing `KILL` to confirm), starting LiteLLM,
-starting Claude Code, starting/stopping Open WebUI, restarting, stopping, and
-starting the service. **Docker: Stop and remove
-container (keep data)** runs `docker compose down`; it preserves the named Vibe
-and Open WebUI volumes. Each run of **Mistral Vibe: Start assistant**,
-**Mistral Vibe: Start assistant (memory tokens)**, or
-**Claude CLI: Start assistant** opens a new terminal. Switch between their
-terminals in VS Code's Terminal panel. To launch Open WebUI from File Explorer,
-double-click `start-open-webui.cmd` in the repository root.
-
-Mistral Vibe is the interactive coding assistant CLI, similar in purpose to
-Claude Code. Start it in the project from the container:
-
-```sh
-docker compose exec ai vibe
-```
-
-Vibe keeps its own sign-in state in the local Docker volume. Its authentication
-is independent of the encrypted vault used by the LiteLLM task.
-
-For OAuth MCP servers such as Atlassian, run **Mistral Vibe: Start OAuth
-browser**, then open <http://localhost:6080/vnc.html> on Windows. Paste Vibe's
-authorization URL into Chromium in the noVNC session. The browser and Vibe's
-loopback OAuth callback then run inside the same container; a Windows browser
-would send the callback to Windows instead.
-
-#### Connect Atlassian MCP in Vibe
-
-1. In **Docker: Open container shell**, add the server without starting OAuth
-   yet:
-
-   ```sh
-   vibe mcp add atlassian --url https://mcp.atlassian.com/v2/mcp --no-login
-   ```
-
-2. Start **Mistral Vibe: Start assistant (memory tokens)**. This sets
-   `VIBE_TOKEN_STORE=memory` for this Vibe process, avoiding OS-keyring and
-   token-file writes while testing.
-3. Start **Mistral Vibe: Start OAuth browser** and open
-   <http://localhost:6080/vnc.html> in a Windows browser.
-4. In the running Vibe terminal, enter `/mcp login atlassian`. Complete
-   authentication in Chromium inside the noVNC desktop, not in the Windows
-   browser's address bar. Keep this Vibe process open while signing in.
-
-Memory-mode tokens are lost when Vibe exits, so log in again in each new
-memory-mode session. The normal **Mistral Vibe: Start assistant** task retains
-the configured token-store behavior. `VIBE_TOKEN_STORE` affects Vibe only;
-Open WebUI requires its own Atlassian MCP setup and authentication.
-
-The project-level `.vibe/config.toml` adds Codestral, Mistral Large, Mistral
-Small, Mistral 5 Nano, Mistral 5 Flash, GLM 5.3 Flash, and GLM 5.4 (Mistral
-Hosted) as selectable model presets. It uses Vibe's existing Mistral sign-in;
-no API key is stored in this file. Restart Vibe from the workspace to load the
-presets. Mistral 5 Nano is the project default. The project must be trusted for
-Vibe to load project-level configuration.
-
-The `add-new-models` skill keeps model integrations in sync; the
-`update-ai-tools` skill guides application-version upgrades for Open WebUI,
-Vibe, and Claude CLI; and `update-shared-python-dependencies` adds, updates, or
-removes Python packages shared by the development and Open WebUI images.
-Vibe and GitHub Copilot discover these under `.agents/skills`; Claude Code
-discovers their entries under `.claude/skills`. Invoke a skill by name in Vibe
-or Claude Code, or ask Copilot to use it.
-
-The container also includes `eza`, `fzf`, and Starship. Starship is the default
-prompt in interactive Bash shells; fzf's Bash key bindings are loaded on shell
-startup (for example, `Ctrl+R` for history search and `Ctrl+T` for file
-search). DuckDB 2.0.1 is installed with the `encodings`, `excel`, `httpfs`,
-`quack`, `sqlite`, and `ducklake` core extensions.
-
-#### Encrypted credential vault and LiteLLM
-
-LiteLLM's proxy extra is installed as a `uv` development dependency. The
-**LiteLLM: Start server** task prompts for the vault passphrase without
-echoing it, reads the Mistral key from `credentials.duckdb`, and does not
-write a plaintext credential file. The database is encrypted by DuckDB; keep
-its passphrase private and maintain a secure backup.
-
-Create and populate the vault once from a Bash shell in the container. Start
-one with `docker compose exec ai bash`, then run these commands from
-`/workspace`. The Mistral API key is entered invisibly:
+Create `credentials.duckdb` and store your Mistral API key. Run these commands in a **bash shell** (Git Bash on Windows, or a terminal on Linux/macOS) from the repository root. If `credentials.duckdb` already exists, delete it first.
 
 ```bash
-read -r -s -p "New vault passphrase: " CREDENTIALS_DB_PASSWORD
+# Set a vault passphrase (entered invisibly)
+IFS= read -r -s -p "New vault passphrase: " CREDENTIALS_DB_PASSWORD
 printf '\n'
 export CREDENTIALS_DB_PASSWORD
 
+# Create the encrypted vault and credentials table
 duckdb -c "
 ATTACH 'credentials.duckdb' AS vault
     (ENCRYPTION_KEY getenv('CREDENTIALS_DB_PASSWORD'));
@@ -220,10 +101,10 @@ CREATE TABLE vault.credentials (
     name VARCHAR NOT NULL,
     secret_value VARCHAR NOT NULL,
     PRIMARY KEY (service, name)
-);
-"
+);"
 
-read -r -s -p "Mistral API key: " MISTRAL_API_KEY
+# Insert your Mistral API key (entered invisibly)
+IFS= read -r -s -p "Mistral API key: " MISTRAL_API_KEY
 printf '\n'
 export MISTRAL_API_KEY
 
@@ -231,35 +112,102 @@ duckdb -c "
 ATTACH 'credentials.duckdb' AS vault
     (ENCRYPTION_KEY getenv('CREDENTIALS_DB_PASSWORD'));
 INSERT INTO vault.credentials VALUES
-    ('mistral', 'api_key', getenv('MISTRAL_API_KEY'));
-"
+    ('mistral', 'api_key', getenv('MISTRAL_API_KEY'));"
 
+# Clear environment variables
 unset CREDENTIALS_DB_PASSWORD MISTRAL_API_KEY
 ```
 
-This is a one-time initialization; it creates `credentials.duckdb` in the
-workspace.
+> **Important:** Keep the vault passphrase safe. It is required every time you start Open WebUI, Vibe CLI, or LiteLLM. There is no way to recover a lost passphrase — you would need to recreate the vault.
 
-Run **LiteLLM: Start server** first and leave its terminal running. Then run
-**Claude CLI: Start assistant** in another terminal. Choose
-`mistral-5-nano` (default), `mistral-large-latest`, `mistral-small-latest`,
-`codestral-latest`, `mistral-5-flash`, **GLM 5.3 Flash (Mistral Hosted)**, or
-**GLM 5.4 (Mistral Hosted)** in the task prompt. LiteLLM exposes the proxy on
-localhost port 4000 while it is running. Proxy authentication is disabled with
-LiteLLM's `dangerously_permit_weak_or_unset_master_key` development setting;
-the Compose port is bound to `127.0.0.1`. Claude Code receives a non-secret
-placeholder bearer token because it expects a gateway credential; LiteLLM
-ignores it when proxy authentication is disabled. Do not expose this
-unauthenticated proxy beyond localhost.
+### 6. Start Open WebUI
 
-The LiteLLM model IDs include `mistral/mistral-large-latest`,
-`mistral/mistral-small-latest`, `mistral/codestral-latest`,
-`mistral/mistral-5-nano`, `mistral/mistral-5-flash`,
-`mistral/zai-glm-5-3-flash`, and `mistral/zai-glm-5-4`. Claude Code is the
-client here; Mistral hosts and serves the selected model.
+**Windows:** Open **Git Bash** (or use the VS Code task **Open WebUI: Start**) and run:
 
-To test the proxy-to-Mistral connection, run this from a second shell in the
-container while LiteLLM is running:
+```bash
+bash start-open-webui.sh
+```
+
+**Linux/macOS:** Run:
+
+```bash
+./start-open-webui.sh
+```
+
+You will be prompted for the **vault passphrase** (input is hidden). Enter it to unlock the API key. The browser opens automatically at http://localhost:3000 — create your first account and start chatting.
+
+> Keep the terminal window open while using Open WebUI. To stop it, close the window or run **Open WebUI: Stop** from VS Code tasks.
+
+---
+
+## Using Vibe CLI
+
+[Mistral Vibe](https://github.com/mistralai/mistral-vibe) is the interactive coding assistant CLI, similar to Claude Code. It uses the same encrypted credential vault as Open WebUI and Claude CLI — your Mistral API key is read from `credentials.duckdb` at runtime, never stored in plain text.
+
+### From VS Code (recommended)
+
+1. Open the repository in a **local VS Code window** (not inside the Dev Container)
+2. Press `Ctrl+Shift+P` → **Tasks: Run Task**
+3. Select **Mistral Vibe: Start assistant**
+
+You will be prompted for the vault passphrase. Vibe opens in a new integrated terminal, authenticated with your Mistral API key. The project-level `.vibe/config.toml` pre-configures model presets (Mistral 5 Nano is the default).
+
+### From Docker directly
+
+```powershell
+docker compose exec ai bash /workspace/.devcontainer/run-ai-cli.sh vibe
+```
+
+### Connect MCP servers (e.g. Atlassian)
+
+> **Tip:** If an MCP server accepts an API key or similar credential, you can store it in `credentials.duckdb` alongside your Mistral key (e.g. service `atlassian`, name `api_key`) for consistent secret management.
+
+1. Open a container shell: **Docker: Open container shell**
+2. Add the server: `vibe mcp add atlassian --url https://mcp.atlassian.com/v2/mcp --no-login`
+3. Start **Mistral Vibe: Start OAuth browser** and open http://localhost:6080/vnc.html
+4. In Vibe, run `/mcp login atlassian` and authenticate in the noVNC browser
+
+---
+
+## Using Claude CLI with Mistral
+
+Claude CLI can use Mistral models through a local [LiteLLM](https://docs.litellm.ai) proxy. The API key is read from the encrypted vault — never exposed in plain text.
+
+### 1. Start the LiteLLM proxy
+
+In VS Code: **Tasks: Run Task** → **LiteLLM: Start server**
+
+You will be prompted for the vault passphrase. Leave this terminal running.
+
+### 2. Start Claude CLI
+
+In another terminal: **Tasks: Run Task** → **Claude CLI: Start assistant**
+
+Choose a model when prompted: `mistral-5-nano` (default), `mistral-large-latest`, `mistral-small-latest`, `codestral-latest`, `mistral-5-flash`, or GLM variants.
+
+Claude CLI now uses Mistral-hosted models through the local proxy at `http://127.0.0.1:4000`.
+
+---
+
+## Reference
+
+Additional details and configuration reference for the containers.
+
+### Container tools
+
+The `ai` container includes `eza` (modern `ls`), `fzf` (fuzzy finder with `Ctrl+R` history search and `Ctrl+T` file search), and Starship (prompt). DuckDB 2.0.1 is installed with the `encodings`, `excel`, `httpfs`, `quack`, `sqlite`, and `ducklake` extensions. A Chromium browser (via Playwright) with noVNC visualization is available at http://localhost:6080/vnc.html for sandboxed browsing and OAuth flows.
+
+### Vibe model presets
+
+The project-level `.vibe/config.toml` adds Codestral, Mistral Large, Mistral Small, Mistral 5 Nano, Mistral 5 Flash, GLM 5.3 Flash, and GLM 5.4 (Mistral Hosted) as selectable model presets. When Vibe is launched via the vault-fed task, the Mistral API key is provided through the `MISTRAL_API_KEY` environment variable. Mistral 5 Nano is the project default. The project must be trusted for Vibe to load project-level configuration.
+
+### Skills
+
+Vibe and GitHub Copilot discover skills under `.agents/skills`; Claude Code discovers them under `.claude/skills`. The `add-new-models`, `update-ai-tools`, and `update-shared-python-dependencies` skills keep model integrations and container versions in sync. Run `/reload` in Vibe to discover new skills; restart Claude Code after changing a skill.
+
+### Testing the LiteLLM proxy
+
+While **LiteLLM: Start server** is running, test the proxy-to-Mistral connection from a second shell in the container:
 
 ```bash
 curl --fail-with-body --silent --show-error \
@@ -268,109 +216,19 @@ curl --fail-with-body --silent --show-error \
   -d '{"model":"mistral-large-latest","messages":[{"role":"user","content":"Reply with OK only."}],"max_tokens":64}'
 ```
 
-This sends a real Mistral request and may incur PAYG charges. A `401` with
-`Invalid API Key` means Mistral rejected the credential in the vault; replace
-that credential and restart LiteLLM. Repeated failed requests may then produce
-a `429` while LiteLLM cools down the failed deployment. To test a different
-model, replace the request's `model` with `mistral-small-latest`,
-`codestral-latest`, `mistral-5-nano`, `mistral-5-flash`,
-`zai-glm-5-3-flash`, or `zai-glm-5-4`.
+A `401` with `Invalid API Key` means Mistral rejected the vault credential. To test a different model, replace the `model` field.
 
-#### Open WebUI
+### Open WebUI: Thinking filter
 
-Open WebUI connects directly to Mistral's OpenAI-compatible API; it does not
-depend on the LiteLLM server. It uses the pinned Open WebUI v0.14.3 image.
-The full image is required for Open WebUI's built-in DuckDuckGo provider; the
-slim image disables that provider even if its Python package is installed.
-`mistral-small-latest` is the default model for new chats; other available
-models remain selectable in the model menu. The **Open WebUI: Start** VS Code
-task and `start-open-webui.cmd` launcher start Docker Desktop if needed, build
-and start the separate container, then prompt for the vault passphrase without
-echoing it and read the existing `mistral/api_key` credential shared with
-LiteLLM. The default browser opens automatically when Open WebUI is reachable.
-The key is passed to the running Open WebUI process only. It is not stored in
-Compose configuration or Open WebUI's persistent settings. Open WebUI is
-available at <http://localhost:3000> and is bound to this computer's loopback
-interface only. CORS is limited to the localhost origins. Its Compose network
-is separate from the `ai` service. Model inference goes directly to Mistral;
-web search and page loading also require outbound network access.
+Mistral streams `thinking` and `text` as structured objects inside `delta.content`, while Open WebUI expects a string. To display reasoning in the normal reasoning panel, create a Filter in **Admin Panel > Functions** and paste the contents of `.devcontainer/open_webui_mistral_thinking_filter.py`. Activate the filter and make it global.
 
-Web search uses Open WebUI's DDGS (`duckduckgo`) provider with its default
-backend selection. No search API key or extra service is required. Enable the
-**Web Search** capability for `mistral-5-nano` under **Admin Settings > Models**
-to make the per-chat switch available in the **+** menu. DDGS may throttle
-automated requests.
+### Open WebUI: File input tools
 
-`ENABLE_PERSISTENT_CONFIG=False` is required so the vault-fed API key remains
-environment-only. As a trade-off, changes to Admin settings that Open WebUI
-classifies as persistent configuration will revert on restart; accounts, chats,
-and imported workspace skills remain stored in the data directory.
+To let chats list and process files from `/data/read`, create a Tool under **Workspace > Tools** and paste `.devcontainer/open_webui_input_tools.py`. It supports listing, UTF-8 text files, PDF text extraction, and German/English image OCR (Tesseract, local). The image tool also sends a resized copy to Mistral Small for visual understanding — image contents leave the computer and may incur PAYG usage. After importing, grant read access to the appropriate Open WebUI accounts or groups.
 
-No additional key or vault entry is needed: Open WebUI reads the existing
-`mistral/api_key` row but sends requests directly to Mistral, not through
-LiteLLM. Both apps therefore share the key's usage limits and revocation; using
-a separate Mistral key would allow independent rotation and usage tracking.
+### Reading files from Vibe and Claude
 
-The Open WebUI launcher creates the container in the background, then runs the
-vault-unlock prompt and WebUI server through an interactive container session.
-Keep its terminal open while using Open WebUI at <http://localhost:3000>.
-Create the first Open WebUI account in the browser; it is separate from
-Vibe/Claude authentication. Use **Open WebUI: Stop** to stop the service
-container. Ctrl+C stops the foreground server; run the Stop task afterwards
-before starting a new session.
-
-To copy the existing Vibe/Claude skills into Open WebUI, sign in, open
-**Workspace > Skills**, open the menu beside **Create**, and choose **Import
-folder**. Select the local skills directory and review the import preview.
-Open WebUI stores its own copy, so re-import and replace skills after changing
-the source folder. These imported skills provide instructions and supporting
-files; they do not automatically execute scripts or stay live-synced with the
-Vibe/Claude folder.
-
-Open WebUI's data directory, including its chat database and uploaded files,
-is bound to the local OneDrive folder configured in
-`docker-compose.override.yml`, separate from Vibe and Claude histories. Keep
-this to one running Open WebUI instance. OneDrive file synchronization is not
-a transactional backup for a live SQLite database; stop Open WebUI before
-manually copying or restoring its data, and check OneDrive for sync conflicts.
-
-Mistral can stream `thinking` and `text` as structured objects inside
-`delta.content`, while Open WebUI expects that field to be a string. This makes
-the objects appear as raw text in the chat; it is not debug mode. To display
-reasoning in Open WebUI's normal reasoning panel, create a Filter in the
-Open WebUI Admin Panel > Functions and paste the contents of
-`.devcontainer/open_webui_mistral_thinking_filter.py`. Activate the filter and
-make it global. Keep streamed responses enabled. The filter only changes the
-recognized Mistral block shape and leaves other responses alone.
-
-#### Reading files from `/data/read`
-
-The local override mounts the existing input folder into Open WebUI at
-`/data/read` as read-only. To let chats list and process files, create a Tool
-under **Workspace > Tools** and paste
-`.devcontainer/open_webui_input_tools.py`. The tool is restricted to that
-folder and supports listing, UTF-8 text files, PDF text extraction, and German
-or English image OCR. Pass paths relative to `/data/read`. PDF extraction reads
-embedded text; scanned-only PDFs are not OCR-processed yet. PDF and image file
-sizes and output are capped. After importing, grant read access to the Open
-WebUI accounts or groups that should use it. Keep permission to create or edit
-Tools limited to trusted admins; Workspace Tools execute Python inside the
-Open WebUI server.
-
-Image OCR runs locally with Tesseract. The image-reading tool also sends a
-resized copy to Mistral Small for visual understanding, so image contents leave
-the computer and may incur PAYG usage. Users can ask a question about the
-image; the tool returns the answer together with local OCR text. Do not use
-this option for images you do not want sent to Mistral. These tools are
-available to all Open WebUI users granted access, and all users share the same
-read-only `/data/read` files.
-
-#### Reading files from Vibe and Claude
-
-The standard `ai` image includes local German and English Tesseract OCR, plus
-Python dependencies for image OCR and PDF text extraction. Rebuild and
-recreate it with `docker compose up -d --build ai`. Vibe and Claude can then
-run the shared `read-input` command from their terminal tools:
+The `ai` image includes local German and English Tesseract OCR plus Python dependencies for PDF text extraction. Vibe and Claude can use the shared `read-input` command:
 
 ```sh
 read-input list
@@ -379,68 +237,68 @@ read-input pdf "reports/summary.pdf" --start-page 1 --page-count 10
 read-input image "photos/receipt.jpg"
 ```
 
-Paths are relative to the read-only `/data/read` mount. The helper also
-supports `.txt`, `.md`, `.csv`, `.json`, and `.log` text files. Image OCR runs
-locally and does not send files to Mistral or incur API charges. PDF reading
-extracts embedded text only; scanned PDFs are not OCR-processed. Image
-understanding beyond text recognition must be provided separately by the
-selected model and its vision support.
+Paths are relative to the read-only `/data/read` mount. Supports `.txt`, `.md`, `.csv`, `.json`, `.log`, PDF, and image files. Image OCR runs locally without API charges.
 
-### Local Windows folders
+### Container mounts
 
-The local-only `docker-compose.override.yml` mounts these Windows folders into
-the relevant containers:
+The committed `docker-compose.yml` defines these mounts. User-specific Windows folder mounts (read/write access to local folders) are configured separately in the git-ignored `docker-compose.override.yml` — see [Getting Started](#4-configure-folder-access).
 
-| Local host folder (set in the ignored override) | Container path | Access |
+| Source | Container path | Access |
 | --- | --- | --- |
-| `<OneDrive root>/ai/read` | `/data/read` | Read-only |
-| `<workspace parent>` | `/host/github` | Read/write |
-| `<private skills folder>` | `/home/vscode/.agents/skills` | Read-only |
-| `<private skills folder>` | `/home/vscode/.claude/skills` | Read-only |
-| `<workspace>/credentials.duckdb` | `/run/credentials/credentials.duckdb` | Read-only |
-| `<OneDrive root>/ai/open-webui` | `/app/backend/data` | Read/write |
-| `<OneDrive root>/ai/write` | `/data/write` | Read/write |
+| Repository root (`.`) | `/workspace` (in `ai`) | Read/write |
+| `vibe-home` volume | `/home/vscode/.vibe` (in `ai`) | Read/write |
+| `open-webui-data` volume | `/app/backend/data` (in `open-webui`) | Read/write |
 
-Vibe automatically discovers skills under `/home/vscode/.agents/skills`.
-Claude Code discovers personal skills under `/home/vscode/.claude/skills`;
-they must use Claude-compatible `SKILL.md` files and can be listed with
-`/skills` or invoked by name, such as `/skill-name`. Both mounts point to the
-same local skills folder. Run `/reload` in an existing Vibe session to discover
-new or changed skills; restart Claude Code after changing a skill.
-These host-path placeholders intentionally omit personal machine paths; set
-the actual paths only in your local, untracked `docker-compose.override.yml`.
+Inside the container, user-specific mount paths are also available as environment variables: `DATA_READ_DIR`, `HOST_DEV_DIR`, `DATA_WRITE_DIR`.
 
-Inside the local container, these container paths are also available through
-environment variables:
+### GitHub Codespaces
 
-| Variable | Value |
-| --- | --- |
-| `DATA_READ_DIR` | `/data/read` |
-| `HOST_DEV_DIR` | `/host/dev` |
-| `DATA_WRITE_DIR` | `/data/write` |
+The devcontainer configuration uses Docker Compose and could potentially run in GitHub Codespaces. However, `credentials.duckdb` and `docker-compose.override.yml` are git-ignored and won't be present, so the vault-based authentication and Windows folder mounts would need manual setup. Full Codespaces support is a potential future development step.
 
-For example, Python can read them like this:
+### Mac and Linux compatibility
 
-```python
-import os
-from pathlib import Path
+The core stack (Docker, docker-compose, bash, DuckDB CLI) runs on Windows, macOS, and Linux. The vault setup uses bash commands that work on Git Bash (Windows), Linux, and macOS.
 
-read_dir = Path(os.environ["DATA_READ_DIR"])
-write_dir = Path(os.environ["DATA_WRITE_DIR"])
-```
+**Currently tested:** Windows (with Git Bash).
 
-The variables contain container paths, not Windows paths. In Codespaces, where
-the local Windows folders are not mounted, these optional variables are empty.
+**Not yet tested:** macOS and Linux. The bash launcher (`start-open-webui.sh`) and bash vault setup are cross-platform, but may need minor adjustments:
 
-This override file is git-ignored and is automatically merged by Docker Compose
-when run from this repository on this PC. It is intentionally not present in
-GitHub Codespaces, where those Windows drives do not exist; Codespaces uses
-only the regular `docker-compose.yml`. Start or recreate the local service
-after changing mounts with:
+- `docker-compose.override.yml` paths are OS-specific (users set their own)
+- VS Code tasks use `MSYS_NO_PATHCONV` (Git Bash specific, harmless on native bash)
+
+Community contributions for macOS/Linux testing are welcome.
+
+---
+
+## Sandbox container image
+
+Version tags matching `X.Y.Z` publish the development container image to `ghcr.io/eed-solutions/eed-mistral-sandbox:X.Y.Z`. The image is built from `.devcontainer/Dockerfile` and contains the base Mistral Vibe environment; wiki tools and wiki content belong in separate repositories.
+
+The first published image is private by default. Change the package visibility to **Public** in GitHub Packages before using it as a base image in other public repositories. To automatically rebuild `eed-wiki-runtime` after a version is published, configure a repository secret named `WIKI_RUNTIME_DISPATCH_TOKEN` with permission to dispatch workflows in that repository. The runtime rebuild workflow can also be started manually.
+
+## Tests
+
+Tests are in `tests/` and run via pytest (included in the `dev` dependency group). Run them with:
 
 ```powershell
-docker compose up -d --force-recreate ai
+uv run pytest
 ```
+
+Test coverage:
+
+- `test_container_sync.py` — validates that container images stay in sync (DuckDB version, UV tags, Open WebUI tags, Tesseract packages) and that `uv export` produces valid requirements
+- `test_read_input.py` — tests for the `read-input` file processing helper
+- `test_open_webui_input_tools.py` — tests for Open WebUI workspace tools
+- `test_open_webui_mistral_thinking_filter.py` — tests for the Mistral thinking filter
+- `test_package_import.py`, `test_hello_world.py` — basic package tests
+
+## Github actions
+
+CI workflows use shared actions and reusable workflows from the EED-Solutions organization:
+
+- **Composite actions** (`EED-Solutions/eed_composite_actions`) — checkout and `uv` installation
+- **Reusable workflows** (`EED-Solutions/eed_reusable_workflows`) — Ruff linting, pytest, and pytest with coverage
+- **Container publishing** — builds and pushes the dev container image to GHCR on version tags (`X.Y.Z`)
 
 ## Other
 
