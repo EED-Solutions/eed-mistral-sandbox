@@ -301,3 +301,6 @@ CI workflows use shared actions and reusable workflows from the EED-Solutions or
 - **Composite actions** (`EED-Solutions/eed_composite_actions`) — checkout and `uv` installation
 - **Reusable workflows** (`EED-Solutions/eed_reusable_workflows`) — Ruff linting, pytest, and pytest with coverage
 - **Container publishing** — builds and pushes the dev container image to GHCR on version tags (`X.Y.Z`)
+- **Shared Python dependencies** — the `update-shared-python-dependencies` workflow runs weekly and can be started manually. It updates exact pins in the `input-processing` group with `uv`, refreshes `uv.lock`, runs focused tests and the Open WebUI requirements export, and opens a pull request when changes are available.
+
+Version updates for shared Python dependencies use this workflow instead of native Dependabot. `.github/dependabot.yml` has been removed.
