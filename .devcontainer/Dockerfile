@@ -3,7 +3,7 @@ FROM ghcr.io/astral-sh/uv:python3.13-bookworm-slim
 WORKDIR /workspace
 
 ARG TARGETARCH
-ARG CLAUDE_CODE_VERSION=2.1.357
+ARG CLAUDE_CODE_VERSION=2.1.358
 ARG MISTRAL_VIBE_VERSION=3.2.9
 
 RUN set -eux; \
