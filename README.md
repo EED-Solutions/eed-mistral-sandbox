@@ -124,11 +124,13 @@ Task**. **Docker: Start development container** first starts Docker Desktop,
 waits for its engine, then builds and starts the service. You can also run
 **Docker: Start Docker Desktop** on its own. Other tasks include building the
 image, listing containers, following logs, opening a container shell,
-launching Vibe, stopping all Vibe sessions (requires typing `KILL` to confirm),
-starting LiteLLM, starting Claude Code, starting/stopping Open WebUI, restarting,
-stopping, and starting the service. **Docker: Stop and remove
+launching Vibe normally or with temporary memory-only OAuth tokens, stopping
+all Vibe sessions (requires typing `KILL` to confirm), starting LiteLLM,
+starting Claude Code, starting/stopping Open WebUI, restarting, stopping, and
+starting the service. **Docker: Stop and remove
 container (keep data)** runs `docker compose down`; it preserves the named Vibe
-and Open WebUI volumes. Each run of **Mistral Vibe: Start assistant** or
+and Open WebUI volumes. Each run of **Mistral Vibe: Start assistant**,
+**Mistral Vibe: Start assistant (memory tokens)**, or
 **Claude CLI: Start assistant** opens a new terminal. Switch between their
 terminals in VS Code's Terminal panel. To launch Open WebUI from File Explorer,
 double-click `start-open-webui.cmd` in the repository root.
@@ -142,6 +144,35 @@ docker compose exec ai vibe
 
 Vibe keeps its own sign-in state in the local Docker volume. Its authentication
 is independent of the encrypted vault used by the LiteLLM task.
+
+For OAuth MCP servers such as Atlassian, run **Mistral Vibe: Start OAuth
+browser**, then open <http://localhost:6080/vnc.html> on Windows. Paste Vibe's
+authorization URL into Chromium in the noVNC session. The browser and Vibe's
+loopback OAuth callback then run inside the same container; a Windows browser
+would send the callback to Windows instead.
+
+#### Connect Atlassian MCP in Vibe
+
+1. In **Docker: Open container shell**, add the server without starting OAuth
+   yet:
+
+   ```sh
+   vibe mcp add atlassian --url https://mcp.atlassian.com/v2/mcp --no-login
+   ```
+
+2. Start **Mistral Vibe: Start assistant (memory tokens)**. This sets
+   `VIBE_TOKEN_STORE=memory` for this Vibe process, avoiding OS-keyring and
+   token-file writes while testing.
+3. Start **Mistral Vibe: Start OAuth browser** and open
+   <http://localhost:6080/vnc.html> in a Windows browser.
+4. In the running Vibe terminal, enter `/mcp login atlassian`. Complete
+   authentication in Chromium inside the noVNC desktop, not in the Windows
+   browser's address bar. Keep this Vibe process open while signing in.
+
+Memory-mode tokens are lost when Vibe exits, so log in again in each new
+memory-mode session. The normal **Mistral Vibe: Start assistant** task retains
+the configured token-store behavior. `VIBE_TOKEN_STORE` affects Vibe only;
+Open WebUI requires its own Atlassian MCP setup and authentication.
 
 The project-level `.vibe/config.toml` adds Codestral, Mistral Large, Mistral
 Small, Mistral 5 Nano, Mistral 5 Flash, GLM 5.3 Flash, and GLM 5.4 (Mistral

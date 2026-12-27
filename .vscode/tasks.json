@@ -113,6 +113,54 @@
       "problemMatcher": []
     },
     {
+      "label": "Mistral Vibe: Start assistant (memory tokens)",
+      "type": "shell",
+      "command": "docker",
+      "args": [
+        "compose",
+        "exec",
+        "--env",
+        "VIBE_TOKEN_STORE=memory",
+        "ai",
+        "vibe"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "runOptions": {
+        "instanceLimit": 10
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "new",
+        "focus": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Mistral Vibe: Start OAuth browser",
+      "type": "shell",
+      "command": "docker",
+      "args": [
+        "compose",
+        "exec",
+        "--detach",
+        "--env",
+        "DISPLAY=:99",
+        "ai",
+        "bash",
+        "-lc",
+        "tr -d '\\r' < /workspace/.devcontainer/dev-browser.sh | bash && exec /ms-playwright/chromium-1255/chrome-linux64/chrome --no-sandbox --user-data-dir=/tmp/vibe-oauth-browser about:blank"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "MSYS_NO_PATHCONV": "1"
+        }
+      },
+      "problemMatcher": []
+    },
+    {
       "label": "LiteLLM: Start server",
       "type": "shell",
       "command": "docker",
