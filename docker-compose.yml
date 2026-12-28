@@ -17,6 +17,7 @@ services:
       DATA_READ_DIR: ${DATA_READ_DIR:-}
       HOST_DEV_DIR: ${HOST_DEV_DIR:-}
       DATA_WRITE_DIR: ${DATA_WRITE_DIR:-}
+      VIBE_APPROVAL_POLICY: ${VIBE_APPROVAL_POLICY:-smart-approve}
     volumes:
       - .:/workspace
       - vibe-home:/home/vscode/.vibe
