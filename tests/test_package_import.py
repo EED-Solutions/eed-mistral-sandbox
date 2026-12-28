@@ -12,3 +12,9 @@ def test_package_import() -> None:
     package = importlib.import_module(package_name)
 
     assert package.__file__ is not None
+
+
+def test_ms_office_package_imports() -> None:
+    module_names = ("pptx", "openpyxl", "xlsxwriter", "python_calamine")
+    for module_name in module_names:
+        assert importlib.import_module(module_name) is not None
