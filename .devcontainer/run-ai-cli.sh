@@ -65,7 +65,11 @@ case "$1" in
         MISTRAL_API_KEY="$(read_vault_credential mistral api_key)"
         export MISTRAL_API_KEY
         unset CREDENTIALS_DB_PASSWORD
-        exec vibe
+        if [[ -n "${VIBE_APPROVAL_POLICY:-}" ]]; then
+            exec vibe --approval-policy "$VIBE_APPROVAL_POLICY"
+        else
+            exec vibe
+        fi
         ;;
     claude)
         model="${2:-mistral-5-nano}"
