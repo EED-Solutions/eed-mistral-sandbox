@@ -7,7 +7,7 @@ Run secure, private, and cost-efficient AI models on your Windows PC — built f
 - **Cheap** — Mistral 5 Nano is one of the most cost-efficient models available, rivalling Claude Haiku 5.5 in quality.
 - **Capable** — With Mistral 5 Flash and GLM 5.4 (Mistral Hosted), you get models that compete with Anthropic's frontier models.
 - **Agentic** — The container includes a sandboxed Chromium browser (viewable via noVNC). Combined with the encrypted credential vault, you can build agents that autonomously handle tasks like logging into emails, summarizing, and prioritizing — all within the secure container boundary.
-- **Well-equipped** — Comes with PDF/OCR/image processing libraries, a DuckDB database with Quack and DuckLake extensions, and modern CLI tools (`eza`, `fzf`, `ripgrep`, `gh`, `starship`).
+- **Well-equipped** — Comes with PDF/OCR/image processing libraries, MS Office document processing for Word, PowerPoint and Excel (`python-docx`, `python-pptx`, `openpyxl`, `XlsxWriter`, `python-calamine`), a DuckDB database with Quack and DuckLake extensions, and modern CLI tools (`eza`, `fzf`, `ripgrep`, `gh`, `starship`).
 
 Whether you want a coding assistant in your terminal ([Mistral Vibe CLI](https://github.com/mistralai/mistral-vibe), [Claude CLI](https://docs.anthropic.com/en/docs/claude-code) via LiteLLM) or a full chat UI for everyday use ([Open WebUI](https://openwebui.com)), this repo has you covered.
 

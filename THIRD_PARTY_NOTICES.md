@@ -25,6 +25,12 @@ component remains subject to its own license and terms.
   installed Python distribution metadata (`*.dist-info` directories), including
   the Mistral Vibe tool environment and the input-processing environment under
   `/opt/input-processing/.venv/`.
+- **MS Office and related Python packages**: **python-docx 1.2.0**,
+  **python-pptx 1.0.2**, **openpyxl 3.1.5**, **python-calamine 0.11.0** and
+  **et-xmlfile 2.0.0** (MIT); **XlsxWriter 3.3.7** (BSD-2-Clause); and
+  **lxml 6.2.1** (BSD-3-Clause). License files are retained in the installed
+  Python distribution metadata under `/opt/input-processing/.venv/`
+  (`*.dist-info/`).
 - **Debian packages**: Package copyright and license notices are retained at
   `/usr/share/doc/<package>/copyright`.
 - **Playwright Chromium**: Browser license and credits files are retained with
@@ -40,6 +46,11 @@ component remains subject to its own license and terms.
   `/usr/share/licenses/eed-mistral-sandbox/third-party/uv/`.
 - **Python packages and Debian packages**: Their distribution metadata and
   `/usr/share/doc/<package>/copyright` files retain the corresponding notices.
+- **MS Office and related Python packages**: **python-docx 1.2.0**,
+  **python-pptx 1.0.2**, **openpyxl 3.1.5**, **python-calamine 0.11.0** and
+  **et-xmlfile 2.0.0** (MIT); **XlsxWriter 3.3.7** (BSD-2-Clause); and
+  **lxml 6.2.1** (BSD-3-Clause). License files are retained in the installed
+  Python distribution metadata (`*.dist-info/`).
 
 This file is an index to notices included with the images, not a complete
 software bill of materials. See the paths above and the package metadata for
