@@ -152,7 +152,7 @@ You will be prompted for the **vault passphrase** (input is hidden). Enter it to
 
 You will be prompted for the vault passphrase. Vibe opens in a new integrated terminal, authenticated with your Mistral API key. The project-level `.vibe/config.toml` pre-configures model presets (Mistral 5 Nano is the default).
 
-**Approval policy:** Defaults to `smart-approve` (auto-approves safe actions, asks for risky ones). To change it, set `VIBE_APPROVAL_POLICY` in your `docker-compose.override.yml`:
+**Approval policy:** Defaults to `smart-approve` (auto-approves safe actions, asks for risky ones). `VIBE_APPROVAL_POLICY` is an environment variable set in your `docker-compose.override.yml` — it is not an entry in `~/.vibe/config.toml`. To change it, set:
 
 ```yaml
 services:
@@ -161,7 +161,7 @@ services:
       VIBE_APPROVAL_POLICY: auto-approve  # options: ask, accept-edits, smart-approve, auto-approve
 ```
 
-Then recreate the container: `docker compose up -d --force-recreate ai`.
+Then recreate the container with the VS Code task **Docker: Start development container** (`Ctrl+Shift+P` → **Tasks: Run Task**).
 
 ### From Docker directly
 
