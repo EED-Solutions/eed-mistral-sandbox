@@ -34,8 +34,9 @@ The sandbox limits what the agent can reach, but it does not remove your respons
 
 This repo ships a `pre_tool` hook that warns before the agent calls MCP tools or accesses the credential vault:
 
-- **Configuration:** `.vibe/hooks.toml` (auto-loaded when this folder is trusted by Vibe)
-- **Guard script:** `.devcontainer/hooks/mcp_vault_guard.py`
+- **Vibe:** `.vibe/hooks.toml` (auto-loaded when this folder is trusted by Vibe)
+- **Claude CLI:** `.claude/settings.json` (`PreToolUse` hook)
+- **Guard script:** `.devcontainer/hooks/mcp_vault_guard.py` (supports both formats)
 
 The hook fires before every tool call. When it detects:
 - An MCP tool call (`mcp_*`), it warns that an external system will be contacted
