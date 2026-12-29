@@ -12,9 +12,18 @@ jobs:
     name: Lint Dockerfiles
     runs-on: ubuntu-latest
     steps:
-      - uses: EED-Solutions/eed_composite_actions/.github/actions/lint-dockerfiles@main
+      - name: Lint main Dockerfile
+        uses: EED-Solutions/eed_composite_actions/.github/actions/lint-dockerfiles@main
         with:
           config-file: .hadolint.yaml
+          dockerfile-path: .devcontainer/Dockerfile
+      - name: Lint Open WebUI Dockerfile
+        uses: EED-Solutions/eed_composite_actions/.github/actions/lint-dockerfiles@main
+        with:
+          config-file: .hadolint.yaml
+          dockerfile-path: .devcontainer/open-webui.Dockerfile
+          checkout_code: 'false'
+          install_hadolint: 'false'
 
   lint:
     name: Run Ruff
