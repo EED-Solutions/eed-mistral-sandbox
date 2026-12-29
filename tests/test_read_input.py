@@ -149,3 +149,193 @@ def test_main_prints_local_ocr_output(
 
     assert read_input.main(["image", "photo.png"]) == 0
     assert capsys.readouterr().out == "recognized words\n"
+
+
+def test_resolve_path_rejects_missing_file(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="does not exist"):
+        read_input._resolve_path("missing.txt", tmp_path)
+
+
+def test_list_files_rejects_non_folder(tmp_path: Path) -> None:
+    (tmp_path / "note.txt").write_text("hello", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="not a folder"):
+        read_input.list_files("note.txt", tmp_path)
+
+
+def test_list_files_truncates_at_max_items(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "a.txt").write_text("a", encoding="utf-8")
+    (tmp_path / "b.txt").write_text("b", encoding="utf-8")
+    monkeypatch.setattr(read_input, "MAX_LIST_ITEMS", 1)
+
+    assert read_input.list_files("", tmp_path) == (
+        "a.txt (file)\nList truncated at 1 items."
+    )
+
+
+def test_read_text_file_rejects_oversized_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "note.txt").write_text("abcdef", encoding="utf-8")
+    monkeypatch.setattr(read_input, "MAX_FILE_BYTES", 3)
+
+    with pytest.raises(ValueError, match="MiB limit"):
+        read_input.read_text_file("note.txt", tmp_path)
+
+
+def test_read_pdf_rejects_non_pdf_files(tmp_path: Path) -> None:
+    (tmp_path / "note.txt").write_text("hello", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="Choose a PDF file"):
+        read_input.read_pdf("note.txt", root=tmp_path)
+
+
+def test_read_pdf_rejects_oversized_pdf(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "report.pdf").write_bytes(b"placeholder")
+    monkeypatch.setattr(read_input, "MAX_FILE_BYTES", 3)
+
+    with pytest.raises(ValueError, match="PDF exceeds"):
+        read_input.read_pdf("report.pdf", root=tmp_path)
+
+
+def test_read_pdf_rejects_invalid_page_arguments(tmp_path: Path) -> None:
+    (tmp_path / "report.pdf").write_bytes(b"placeholder")
+
+    with pytest.raises(ValueError, match="start_page must be positive"):
+        read_input.read_pdf("report.pdf", start_page=0, root=tmp_path)
+
+
+def test_read_pdf_rejects_start_page_out_of_range(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "report.pdf").write_bytes(b"placeholder")
+
+    class FakePdfReader:
+        pages = [object()]
+
+        def __init__(self, path: str) -> None:
+            pass
+
+    monkeypatch.setitem(
+        sys.modules, "pypdf", SimpleNamespace(PdfReader=FakePdfReader)
+    )
+
+    with pytest.raises(ValueError, match="out of range"):
+        read_input.read_pdf("report.pdf", start_page=2, root=tmp_path)
+
+
+def test_read_pdf_truncates_long_output(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "report.pdf").write_bytes(b"placeholder")
+
+    class FakePage:
+        def extract_text(self) -> str:
+            return "A" * 100
+
+    class FakePdfReader:
+        pages = [FakePage(), FakePage()]
+
+        def __init__(self, path: str) -> None:
+            pass
+
+    monkeypatch.setitem(
+        sys.modules, "pypdf", SimpleNamespace(PdfReader=FakePdfReader)
+    )
+    monkeypatch.setattr(read_input, "MAX_OUTPUT_CHARS", 10)
+
+    result = read_input.read_pdf("report.pdf", root=tmp_path)
+
+    assert "[Output truncated.]" in result
+
+
+def test_ocr_image_rejects_non_image_files(tmp_path: Path) -> None:
+    (tmp_path / "note.txt").write_text("hello", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="Choose a JPEG"):
+        read_input.ocr_image("note.txt", tmp_path)
+
+
+def test_ocr_image_rejects_oversized_image(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "photo.png").write_bytes(b"placeholder")
+    monkeypatch.setattr(read_input, "MAX_FILE_BYTES", 3)
+
+    with pytest.raises(ValueError, match="Image exceeds"):
+        read_input.ocr_image("photo.png", tmp_path)
+
+
+def test_ocr_image_rejects_excessive_dimensions(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "photo.png").write_bytes(b"placeholder")
+
+    class FakeImage:
+        width = 10
+        height = 10
+
+        def __enter__(self) -> "FakeImage":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            pass
+
+    fake_pil = SimpleNamespace(
+        Image=SimpleNamespace(open=lambda path: FakeImage()),
+        ImageOps=SimpleNamespace(exif_transpose=lambda image: image),
+    )
+    monkeypatch.setitem(sys.modules, "PIL", fake_pil)
+    monkeypatch.setitem(sys.modules, "pytesseract", SimpleNamespace())
+    monkeypatch.setattr(read_input, "MAX_IMAGE_PIXELS", 50)
+
+    with pytest.raises(ValueError, match="dimensions exceed"):
+        read_input.ocr_image("photo.png", tmp_path)
+
+
+def test_main_lists_files(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture,
+) -> None:
+    (tmp_path / "note.txt").write_text("hello", encoding="utf-8")
+    monkeypatch.setattr(read_input, "READ_ROOT", tmp_path)
+
+    assert read_input.main(["list"]) == 0
+    assert capsys.readouterr().out == "note.txt (file)\n"
+
+
+def test_main_reads_text_file(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture,
+) -> None:
+    (tmp_path / "note.txt").write_text("hello", encoding="utf-8")
+    monkeypatch.setattr(read_input, "READ_ROOT", tmp_path)
+
+    assert read_input.main(["text", "note.txt"]) == 0
+    assert capsys.readouterr().out == "hello\n"
+
+
+def test_main_extracts_pdf_text(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture,
+) -> None:
+    monkeypatch.setattr(read_input, "READ_ROOT", tmp_path)
+    monkeypatch.setattr(read_input, "read_pdf", lambda *args: "pdf text")
+
+    assert read_input.main(["pdf", "report.pdf"]) == 0
+    assert capsys.readouterr().out == "pdf text\n"
+
+
+def test_main_returns_error_code_on_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(read_input, "READ_ROOT", tmp_path)
+
+    assert read_input.main(["text", "missing.txt"]) == 2
