@@ -208,3 +208,6 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# Local backup, not for the repo
+.phase1-backup-uncommitted.patch
