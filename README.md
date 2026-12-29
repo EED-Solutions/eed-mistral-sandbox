@@ -13,7 +13,7 @@ Whether you want a coding assistant in your terminal ([Mistral Vibe CLI](https:/
 
 | Open WebUI | Mistral Vibe CLI | Claude CLI |
 | --- | --- | --- |
-| ![Open WebUI](./docs/screenshots/open-webui.png) | ![Vibe CLI](./docs/screenshots/vibe-cli.png) | ![Claude CLI](./docs/screenshots/claude-cli.png) |
+| ![Open WebUI](https://cdn.openwebui.com/open-webui-demo.gif) | ![Vibe CLI](https://raw.githubusercontent.com/mistralai/mistral-vibe/main/client-e2e/goldens/banner/lechonk/snapshot_00_step0.svg) | ![Claude CLI](https://raw.githubusercontent.com/anthropics/claude-code-playground/main/claude-code/mods/replay-theater/screenshots/replay-theater-80-columns.png) |
 
 [Open WebUI docs](https://docs.openwebui.com) · [Vibe CLI docs](https://github.com/mistralai/mistral-vibe) · [Claude Code docs](https://docs.anthropic.com/en/docs/claude-code)
 

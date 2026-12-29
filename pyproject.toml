@@ -1,7 +1,7 @@
 [project]
 name = "eed-mistral-sandbox"
 version = "0.2.0"
-description = "Add your description here"
+description = "Sandboxed Docker environment for private AI tools (Vibe CLI, Claude CLI, Open WebUI) with Mistral models and an encrypted credential vault"
 readme = "README.md"
 authors = [
     { name = "EED85", email = "eric.brahmann@eed-solutions.de" }
