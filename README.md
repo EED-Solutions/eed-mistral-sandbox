@@ -237,7 +237,7 @@ A `401` with `Invalid API Key` means Mistral rejected the vault credential. To t
 
 Mistral streams `thinking` and `text` as structured objects inside `delta.content`, while Open WebUI expects a string. To display reasoning in the normal reasoning panel, create a Filter in **Admin Panel > Functions** and paste the contents of `src/eed_mistral_sandbox/open_webui_mistral_thinking_filter.py`. Activate the filter and make it global.
 
-**Auto-generation features:** Mistral's structured response format (`list` instead of `string`) breaks Open WebUI's auto-generation features with `AttributeError: 'list' object has no attribute 'find'`. Open WebUI v0.14.3 does not support environment variables to disable these features. Instead, disable them in the UI: **Admin Panel > Settings > Features**, toggle **off** *Follow Up Generation*, *Title Generation*, and *Tags Generation*. These settings persist in the database.
+**Auto-generation features (known limitation):** Mistral's structured response format (`list` instead of `string`) breaks Open WebUI's auto-generation features with `AttributeError: 'list' object has no attribute 'find'`. Open WebUI v0.14.3 does not support environment variables to disable these features. You can toggle them **off** in **Admin Panel > Settings > Features** (*Follow Up Generation*, *Title Generation*, *Tags Generation*), but due to `ENABLE_PERSISTENT_CONFIG=False` (which keeps the API key environment-only and out of Open WebUI's database), these settings **revert on every container restart**. This is an accepted trade-off: the API key is never written to the database, prioritizing security over convenience. The error is cosmetic — chat functionality is unaffected.
 
 ### Open WebUI: File input tools
 
