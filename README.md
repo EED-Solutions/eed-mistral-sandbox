@@ -3,7 +3,7 @@
 Run secure, private, and cost-efficient AI models on your Windows PC — built for developers and everyday users alike.
 
 - **Secure** — Everything runs sandboxed in Docker containers with tightly limited access to your file system. All tools (Vibe CLI, Claude CLI, Open WebUI) share the same encrypted DuckDB credential vault — your API key is never stored in plain text.
-- **Private** — Powered by Mistral AI on EU-hosted servers. Your data stays in Europe.
+- **Private** — Powered by Mistral AI on EU-hosted servers. You are responsible for verifying that Mistral processes your data in the EU for your account and use case (see [Getting Started](#1-get-your-mistral-api-key)).
 - **Cheap** — Mistral 5 Nano is one of the most cost-efficient models available, rivalling Claude Haiku 5.5 in quality.
 - **Capable** — With Mistral 5 Flash and GLM 5.4 (Mistral Hosted), you get models that compete with Anthropic's frontier models.
 - **Agentic** — The container includes a sandboxed Chromium browser (viewable via noVNC). Combined with the encrypted credential vault, you can build agents that autonomously handle tasks like logging into emails, summarizing, and prioritizing — all within the secure container boundary.
@@ -17,6 +17,8 @@ Whether you want a coding assistant in your terminal ([Mistral Vibe CLI](https:/
 
 [Open WebUI docs](https://docs.openwebui.com) · [Vibe CLI docs](https://github.com/mistralai/mistral-vibe) · [Claude Code docs](https://docs.anthropic.com/en/docs/claude-code)
 
+> **Independent project:** This is not a Mistral AI project. `eed-mistral-sandbox` is an independent open-source project and is not affiliated with, endorsed, or sponsored by Mistral AI. All product and company names are trademarks of their respective owners.
+
 ---
 
 ## Getting Started
@@ -28,6 +30,8 @@ This setup prioritizes secure API key handling. Your Mistral key is stored once 
 Create a [Mistral AI account](https://console.mistral.ai) with a paid (pay-as-you-go) subscription, then generate an API key in the [Mistral console](https://docs.mistral.ai/getting-started/quickstart/).
 
 > **Recommended:** Pay-as-you-go (PAYG) — you only pay for what you use. Mistral 5 Nano is extremely cheap.
+
+> **EU data processing is your responsibility:** The containers send your prompts and files to the Mistral API. You must make sure that Mistral processes your data in the EU for your account and use case — EU processing is not automatic. Check [Mistral's terms](https://mistral.ai/terms) and your account/region settings before use.
 
 ### 2. Install prerequisites
 
@@ -288,6 +292,12 @@ Community contributions for macOS/Linux testing are welcome.
 Version tags matching `X.Y.Z` publish the development container image to `ghcr.io/eed-solutions/eed-mistral-sandbox:X.Y.Z`. The image is built from `.devcontainer/Dockerfile` and contains the base Mistral Vibe environment; wiki tools and wiki content belong in separate repositories.
 
 The first published image is private by default. Change the package visibility to **Public** in GitHub Packages before using it as a base image in other public repositories. To automatically rebuild `eed-wiki-runtime` after a version is published, configure a repository secret named `WIKI_RUNTIME_DISPATCH_TOKEN` with permission to dispatch workflows in that repository. The runtime rebuild workflow can also be started manually.
+
+## License and third-party notices
+
+The project code is licensed under the [MIT License](./LICENSE). The container images bundle third-party software that remains under its own licenses — see [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) for the included components and their license texts.
+
+You are responsible for checking that you are allowed to use this software and its third-party components in your context (license conditions, redistribution rights, compliance requirements). The software is provided without warranty of any kind.
 
 ## Tests
 
