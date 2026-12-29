@@ -19,6 +19,16 @@ Whether you want a coding assistant in your terminal ([Mistral Vibe CLI](https:/
 
 > **Independent project:** This is not a Mistral AI project. `eed-mistral-sandbox` is an independent open-source project and is not affiliated with, endorsed, or sponsored by Mistral AI. All product and company names are trademarks of their respective owners.
 
+## Security and your responsibility
+
+The sandbox limits what the agent can reach, but it does not remove your responsibility as the user:
+
+- **Review before you execute.** The agent can modify any writable file, including scripts and configuration that your Windows host executes later (VS Code tasks, `start-open-webui.sh`, `docker-compose.override.yml`, Dockerfiles on the next image build). Review the diff before running VS Code tasks or host scripts.
+- **Do not execute Python scripts on Windows that the agent modified without reviewing them first.** Code the agent writes runs inside the Linux container, but a script you run on your host runs with your Windows permissions.
+- **The Mistral API key is available at runtime.** Vibe CLI holds `MISTRAL_API_KEY` in its environment for the whole session, so the agent can make billable API calls. We recommend setting a spending limit in the Mistral console, or using pay-as-you-go without automatic recharge.
+- **External systems need explicit credentials.** By default, no GitHub credentials are provided. The agent can only act on systems whose credentials are available inside the container (for example a GitHub token or SSH keys you mount). If you provide them, the agent can use them — push branches, trigger CI, incur costs.
+- **Writable mounts are trust boundaries.** Folders mounted read-write (by default this repo, plus whatever your `docker-compose.override.yml` adds) can be changed by the agent. Mount additional folders read-only and grant write access per repository only where needed.
+
 ---
 
 ## Getting Started
