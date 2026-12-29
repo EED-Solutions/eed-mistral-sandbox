@@ -1,0 +1,14 @@
+# Hadolint configuration for eed-mistral-sandbox Dockerfiles.
+# See https://github.com/hadolint/hadolint/wiki/Ignore-Rules
+
+ignored:
+  # Pin versions in apt-get install — base images use rolling Debian repos.
+  - DL3008
+  # Delete apt-get lists — done in a separate layer for cache efficiency.
+  - DL3009
+  # Pin versions in pip install — handled via uv.lock with hashes.
+  - DL3013
+  # Don't use pipefail — some scripts use set -euo pipefail explicitly.
+  - DL4006
+  # Always tag the version of an image explicitly — pinned to exact versions.
+  - DL3007
