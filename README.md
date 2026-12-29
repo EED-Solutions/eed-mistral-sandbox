@@ -27,7 +27,21 @@ The sandbox limits what the agent can reach, but it does not remove your respons
 - **Do not execute Python scripts on Windows that the agent modified without reviewing them first.** Code the agent writes runs inside the Linux container, but a script you run on your host runs with your Windows permissions.
 - **The Mistral API key is available at runtime.** Vibe CLI holds `MISTRAL_API_KEY` in its environment for the whole session, so the agent can make billable API calls. We recommend setting a spending limit in the Mistral console, or using pay-as-you-go without automatic recharge.
 - **External systems need explicit credentials.** By default, no GitHub credentials are provided. The agent can only act on systems whose credentials are available inside the container (for example a GitHub token or SSH keys you mount). If you provide them, the agent can use them — push branches, trigger CI, incur costs.
+- **MCP servers extend the agent's reach to external systems.** When you connect an MCP server (e.g. Atlassian), the agent can read and modify data in that system using the credentials you provide. Review what each server can access before connecting it.
 - **Writable mounts are trust boundaries.** Folders mounted read-write (by default this repo, plus whatever your `docker-compose.override.yml` adds) can be changed by the agent. Mount additional folders read-only and grant write access per repository only where needed.
+
+#### MCP and vault guard hook
+
+This repo ships a `pre_tool` hook that warns before the agent calls MCP tools or accesses the credential vault:
+
+- **Configuration:** `.vibe/hooks.toml` (auto-loaded when this folder is trusted by Vibe)
+- **Guard script:** `.devcontainer/hooks/mcp_vault_guard.py`
+
+The hook fires before every tool call. When it detects:
+- An MCP tool call (`mcp_*`), it warns that an external system will be contacted
+- A command referencing `credentials.duckdb` or `run-ai-cli.sh`, it warns that the API key will be loaded for billable calls
+
+It shows a `system_message` to you and adds `additional_context` to inform the agent to confirm external effects before proceeding.
 
 ---
 
