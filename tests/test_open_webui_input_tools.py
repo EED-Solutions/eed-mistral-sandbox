@@ -5,9 +5,7 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
-sys.path.insert(0, str(Path(__file__).parents[1] / ".devcontainer"))
-
-from open_webui_input_tools import (  # noqa: E402
+from eed_mistral_sandbox.open_webui_input_tools import (
     Tools,
     _call_mistral_vision,
     _read_image_bytes,
@@ -58,7 +56,7 @@ def test_read_text_file_reads_only_supported_files(
     text_file.write_text("hello", encoding="utf-8")
     unsupported_file = tmp_path / "image.png"
     unsupported_file.write_bytes(b"not an image")
-    monkeypatch.setattr("open_webui_input_tools.READ_ROOT", tmp_path)
+    monkeypatch.setattr("eed_mistral_sandbox.open_webui_input_tools.READ_ROOT", tmp_path)
 
     tools = Tools()
 
@@ -71,7 +69,7 @@ def test_list_files_lists_only_entries_inside_read_root(
 ) -> None:
     (tmp_path / "note.txt").write_text("hello", encoding="utf-8")
     (tmp_path / "docs").mkdir()
-    monkeypatch.setattr("open_webui_input_tools.READ_ROOT", tmp_path)
+    monkeypatch.setattr("eed_mistral_sandbox.open_webui_input_tools.READ_ROOT", tmp_path)
 
     assert Tools().list_files("") == "docs (folder)\nnote.txt (file)"
 
@@ -79,7 +77,7 @@ def test_list_files_lists_only_entries_inside_read_root(
 def test_read_pdf_rejects_non_pdf_files(tmp_path: Path, monkeypatch) -> None:
     text_file = tmp_path / "note.txt"
     text_file.write_text("hello", encoding="utf-8")
-    monkeypatch.setattr("open_webui_input_tools.READ_ROOT", tmp_path)
+    monkeypatch.setattr("eed_mistral_sandbox.open_webui_input_tools.READ_ROOT", tmp_path)
 
     assert Tools().read_pdf("note.txt") == "Choose a PDF file."
 
@@ -100,7 +98,7 @@ def test_read_pdf_extracts_requested_page_range(
         def __init__(self, path: str) -> None:
             assert path == str(pdf_file)
 
-    monkeypatch.setattr("open_webui_input_tools.READ_ROOT", tmp_path)
+    monkeypatch.setattr("eed_mistral_sandbox.open_webui_input_tools.READ_ROOT", tmp_path)
     monkeypatch.setitem(
         sys.modules, "pypdf", SimpleNamespace(PdfReader=FakePdfReader)
     )
@@ -116,7 +114,7 @@ def test_read_image_rejects_non_image_files(
 ) -> None:
     text_file = tmp_path / "note.txt"
     text_file.write_text("hello", encoding="utf-8")
-    monkeypatch.setattr("open_webui_input_tools.READ_ROOT", tmp_path)
+    monkeypatch.setattr("eed_mistral_sandbox.open_webui_input_tools.READ_ROOT", tmp_path)
 
     assert "Choose a JPEG" in Tools().read_image("note.txt")
 
@@ -128,7 +126,7 @@ def test_read_image_runs_local_ocr_and_vision(
 
     image_path = tmp_path / "sample.png"
     Image.new("RGB", (4, 4), "white").save(image_path)
-    monkeypatch.setattr("open_webui_input_tools.READ_ROOT", tmp_path)
+    monkeypatch.setattr("eed_mistral_sandbox.open_webui_input_tools.READ_ROOT", tmp_path)
     monkeypatch.setitem(
         sys.modules,
         "pytesseract",
@@ -137,7 +135,7 @@ def test_read_image_runs_local_ocr_and_vision(
         ),
     )
     monkeypatch.setattr(
-        "open_webui_input_tools._call_mistral_vision",
+        "eed_mistral_sandbox.open_webui_input_tools._call_mistral_vision",
         lambda image_bytes, question, api_key: "Visual answer",
     )
     monkeypatch.setenv("OPENAI_API_KEYS", "test-key")
@@ -186,7 +184,7 @@ def test_call_mistral_vision_sends_image_and_reads_answer(monkeypatch) -> None:
         captured["timeout"] = timeout
         return FakeResponse()
 
-    monkeypatch.setattr("open_webui_input_tools.urlopen", fake_urlopen)
+    monkeypatch.setattr("eed_mistral_sandbox.open_webui_input_tools.urlopen", fake_urlopen)
 
     assert (
         _call_mistral_vision(image_bytes, "Describe it", "test-key")

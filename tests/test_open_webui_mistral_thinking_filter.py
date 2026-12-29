@@ -1,10 +1,6 @@
 import asyncio
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parents[1] / ".devcontainer"))
-
-from open_webui_mistral_thinking_filter import (  # noqa: E402
+from eed_mistral_sandbox.open_webui_mistral_thinking_filter import (
     Filter,
     normalize_mistral_content,
 )
@@ -24,7 +20,10 @@ def test_normalize_mistral_content_splits_thinking_and_text() -> None:
 
 
 def test_normalize_mistral_content_leaves_unknown_shapes_unhandled() -> None:
-    assert normalize_mistral_content([{"type": "image", "data": "opaque"}]) is None
+    assert (
+        normalize_mistral_content([{"type": "image", "data": "opaque"}])
+        is None
+    )
 
 
 def test_stream_moves_thinking_to_reasoning_content() -> None:
@@ -35,7 +34,9 @@ def test_stream_moves_thinking_to_reasoning_content() -> None:
                     "content": [
                         {
                             "type": "thinking",
-                            "thinking": [{"type": "text", "text": "Reasoning"}],
+                            "thinking": [
+                                {"type": "text", "text": "Reasoning"}
+                            ],
                             "closed": True,
                         }
                     ]

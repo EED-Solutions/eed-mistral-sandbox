@@ -235,13 +235,13 @@ A `401` with `Invalid API Key` means Mistral rejected the vault credential. To t
 
 ### Open WebUI: Thinking filter
 
-Mistral streams `thinking` and `text` as structured objects inside `delta.content`, while Open WebUI expects a string. To display reasoning in the normal reasoning panel, create a Filter in **Admin Panel > Functions** and paste the contents of `.devcontainer/open_webui_mistral_thinking_filter.py`. Activate the filter and make it global.
+Mistral streams `thinking` and `text` as structured objects inside `delta.content`, while Open WebUI expects a string. To display reasoning in the normal reasoning panel, create a Filter in **Admin Panel > Functions** and paste the contents of `src/eed_mistral_sandbox/open_webui_mistral_thinking_filter.py`. Activate the filter and make it global.
 
 **Auto-generation features:** Mistral's structured response format (`list` instead of `string`) breaks Open WebUI's auto-generation features with `AttributeError: 'list' object has no attribute 'find'`. Open WebUI v0.14.3 does not support environment variables to disable these features. Instead, disable them in the UI: **Admin Panel > Settings > Features**, toggle **off** *Follow Up Generation*, *Title Generation*, and *Tags Generation*. These settings persist in the database.
 
 ### Open WebUI: File input tools
 
-To let chats list and process files from `/data/read`, create a Tool under **Workspace > Tools** and paste `.devcontainer/open_webui_input_tools.py`. It supports listing, UTF-8 text files, PDF text extraction, and German/English image OCR (Tesseract, local). The image tool also sends a resized copy to Mistral Small for visual understanding — image contents leave the computer and may incur PAYG usage. After importing, grant read access to the appropriate Open WebUI accounts or groups.
+To let chats list and process files from `/data/read`, create a Tool under **Workspace > Tools** and paste `src/eed_mistral_sandbox/open_webui_input_tools.py`. It supports listing, UTF-8 text files, PDF text extraction, and German/English image OCR (Tesseract, local). The image tool also sends a resized copy to Mistral Small for visual understanding — image contents leave the computer and may incur PAYG usage. After importing, grant read access to the appropriate Open WebUI accounts or groups.
 
 ### Reading files from Vibe and Claude
 

@@ -5,9 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).parents[1] / ".devcontainer"))
-
-import read_input  # noqa: E402
+from eed_mistral_sandbox import read_input
 
 
 def test_resolve_path_allows_files_under_root(tmp_path: Path) -> None:
