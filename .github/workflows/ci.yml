@@ -14,7 +14,9 @@ jobs:
     runs-on: ubuntu-latest
     if: |
       github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'pull_request' && github.event.pull_request.draft == false)
+      (github.event_name == 'pull_request' &&
+       github.event.action == 'ready_for_review' &&
+       github.event.pull_request.draft == false)
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -32,6 +34,9 @@ jobs:
   dockerfile-lint:
     name: Lint Dockerfiles
     runs-on: ubuntu-latest
+    if: |
+      github.event_name == 'push' ||
+      (github.event_name == 'pull_request' && github.event.action != 'ready_for_review')
     steps:
       - name: Lint main Dockerfile
         uses: EED-Solutions/eed_composite_actions/.github/actions/lint-dockerfiles@fix/lint-dockerfiles-action
@@ -48,14 +53,23 @@ jobs:
 
   lint:
     name: Run Ruff
+    if: |
+      github.event_name == 'push' ||
+      (github.event_name == 'pull_request' && github.event.action != 'ready_for_review')
     uses: EED-Solutions/eed_reusable_workflows/.github/workflows/callable_ruff.yml@main
 
   pytests:
     name: Run Pytests
+    if: |
+      github.event_name == 'push' ||
+      (github.event_name == 'pull_request' && github.event.action != 'ready_for_review')
     uses: EED-Solutions/eed_reusable_workflows/.github/workflows/callable_pytests.yml@main
 
   pytests_cov:
     name: Run Pytests with Coverage
+    if: |
+      github.event_name == 'push' ||
+      (github.event_name == 'pull_request' && github.event.action != 'ready_for_review')
     uses: EED-Solutions/eed_reusable_workflows/.github/workflows/callable_pytests_cov.yml@main
     with:
       package_name: eed_mistral_sandbox
