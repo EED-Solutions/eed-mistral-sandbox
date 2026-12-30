@@ -44,6 +44,34 @@ The hook fires before every tool call. When it detects:
 
 It shows a `system_message` to you and adds `additional_context` to inform the agent to confirm external effects before proceeding.
 
+#### Running Open WebUI as non-root (hardening)
+
+The upstream Open WebUI image runs as root (UID 0) — non-root support is a known upstream limitation ([#959](https://github.com/open-webui/open-webui/issues/959)). For additional hardening, you can rebuild the image with a non-root user in your `docker-compose.override.yml`:
+
+```yaml
+services:
+  open-webui:
+    build:
+      context: .
+      dockerfile: .devcontainer/open-webui.Dockerfile
+      args:
+        UID: "1001"
+        GID: "1001"
+```
+
+And add to the Dockerfile after all root installation steps:
+
+```dockerfile
+ARG UID=1001
+ARG GID=1001
+RUN groupadd -r app --gid=$GID && \
+    useradd -r -g app --uid=$UID --shell=/bin/bash --create-home app && \
+    chown -R $UID:$GID /app
+USER $UID:$GID
+```
+
+> **Note:** Open WebUI maintainers do not officially support non-root. Test thoroughly — you may encounter permission errors with mounted volumes.
+
 ---
 
 ## Getting Started
