@@ -29,6 +29,7 @@ The sandbox limits what the agent can reach, but it does not remove your respons
 - **External systems need explicit credentials.** By default, no GitHub credentials are provided. The agent can only act on systems whose credentials are available inside the container (for example a GitHub token or SSH keys you mount). If you provide them, the agent can use them — push branches, trigger CI, incur costs.
 - **MCP servers extend the agent's reach to external systems.** When you connect an MCP server (e.g. Atlassian), the agent can read and modify data in that system using the credentials you provide. Review what each server can access before connecting it.
 - **Writable mounts are trust boundaries.** Folders mounted read-write (by default this repo, plus whatever your `docker-compose.override.yml` adds) can be changed by the agent. Mount additional folders read-only and grant write access per repository only where needed.
+- **Containers have full internet access.** By default, Docker containers can reach any external server. The agent could exfiltrate data (file contents, vault secrets) to external endpoints or download malicious code. Network allowlisting is not implemented — rely on the encrypted vault, mount restrictions, and spending limits as the primary defenses. For stricter isolation, add firewall rules at the Docker host level.
 
 #### MCP and vault guard hook
 
