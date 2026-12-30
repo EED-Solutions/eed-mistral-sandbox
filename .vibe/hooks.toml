@@ -1,0 +1,11 @@
+# Project-level Vibe hooks.
+# Loaded automatically when this folder is trusted by Vibe.
+# See README.md "Security and your responsibility" for context.
+
+[[hooks]]
+name = "mcp-vault-guard"
+type = "pre_tool"
+match = "re:mcp_|bash|process_start"
+command = "python3 /workspace/.devcontainer/hooks/mcp_vault_guard.py"
+description = "Warn before MCP tool calls or vault credential access"
+timeout = 10.0

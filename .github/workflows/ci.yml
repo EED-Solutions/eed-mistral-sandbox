@@ -8,6 +8,23 @@ on:
   workflow_dispatch:
 
 jobs:
+  dockerfile-lint:
+    name: Lint Dockerfiles
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lint main Dockerfile
+        uses: EED-Solutions/eed_composite_actions/.github/actions/lint-dockerfiles@fix/lint-dockerfiles-action
+        with:
+          config-file: .hadolint.yaml
+          dockerfile-path: .devcontainer/Dockerfile
+      - name: Lint Open WebUI Dockerfile
+        uses: EED-Solutions/eed_composite_actions/.github/actions/lint-dockerfiles@fix/lint-dockerfiles-action
+        with:
+          config-file: .hadolint.yaml
+          dockerfile-path: .devcontainer/open-webui.Dockerfile
+          checkout_code: 'false'
+          install_hadolint: 'false'
+
   lint:
     name: Run Ruff
     uses: EED-Solutions/eed_reusable_workflows/.github/workflows/callable_ruff.yml@main

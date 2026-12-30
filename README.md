@@ -19,6 +19,60 @@ Whether you want a coding assistant in your terminal ([Mistral Vibe CLI](https:/
 
 > **Independent project:** This is not a Mistral AI project. `eed-mistral-sandbox` is an independent open-source project and is not affiliated with, endorsed, or sponsored by Mistral AI. All product and company names are trademarks of their respective owners.
 
+## Security and your responsibility
+
+The sandbox limits what the agent can reach, but it does not remove your responsibility as the user:
+
+- **Review before you execute.** The agent can modify any writable file, including scripts and configuration that your Windows host executes later (VS Code tasks, `start-open-webui.sh`, `docker-compose.override.yml`, Dockerfiles on the next image build). Review the diff before running VS Code tasks or host scripts.
+- **Do not execute Python scripts on Windows that the agent modified without reviewing them first.** Code the agent writes runs inside the Linux container, but a script you run on your host runs with your Windows permissions.
+- **The Mistral API key is available at runtime.** Vibe CLI holds `MISTRAL_API_KEY` in its environment for the whole session, so the agent can make billable API calls. We recommend setting a spending limit in the Mistral console, or using pay-as-you-go without automatic recharge.
+- **External systems need explicit credentials.** By default, no GitHub credentials are provided. The agent can only act on systems whose credentials are available inside the container (for example a GitHub token or SSH keys you mount). If you provide them, the agent can use them — push branches, trigger CI, incur costs.
+- **MCP servers extend the agent's reach to external systems.** When you connect an MCP server (e.g. Atlassian), the agent can read and modify data in that system using the credentials you provide. Review what each server can access before connecting it.
+- **Writable mounts are trust boundaries.** Folders mounted read-write (by default this repo, plus whatever your `docker-compose.override.yml` adds) can be changed by the agent. Mount additional folders read-only and grant write access per repository only where needed.
+- **Containers have full internet access.** By default, Docker containers can reach any external server. The agent could exfiltrate data (file contents, vault secrets) to external endpoints or download malicious code. Network allowlisting is not implemented — rely on the encrypted vault, mount restrictions, and spending limits as the primary defenses. For stricter isolation, add firewall rules at the Docker host level.
+
+#### MCP and vault guard hook
+
+This repo ships a `pre_tool` hook that warns before the agent calls MCP tools or accesses the credential vault:
+
+- **Vibe:** `.vibe/hooks.toml` (auto-loaded when this folder is trusted by Vibe)
+- **Claude CLI:** `.claude/settings.json` (`PreToolUse` hook)
+- **Guard script:** `.devcontainer/hooks/mcp_vault_guard.py` (supports both formats)
+
+The hook fires before every tool call. When it detects:
+- An MCP tool call (`mcp_*`), it warns that an external system will be contacted
+- A command referencing `credentials.duckdb` or `run-ai-cli.sh`, it warns that the API key will be loaded for billable calls
+
+It shows a `system_message` to you and adds `additional_context` to inform the agent to confirm external effects before proceeding.
+
+#### Running Open WebUI as non-root (hardening)
+
+The upstream Open WebUI image runs as root (UID 0) — non-root support is a known upstream limitation ([#959](https://github.com/open-webui/open-webui/issues/959)). For additional hardening, you can rebuild the image with a non-root user in your `docker-compose.override.yml`:
+
+```yaml
+services:
+  open-webui:
+    build:
+      context: .
+      dockerfile: .devcontainer/open-webui.Dockerfile
+      args:
+        UID: "1001"
+        GID: "1001"
+```
+
+And add to the Dockerfile after all root installation steps:
+
+```dockerfile
+ARG UID=1001
+ARG GID=1001
+RUN groupadd -r app --gid=$GID && \
+    useradd -r -g app --uid=$UID --shell=/bin/bash --create-home app && \
+    chown -R $UID:$GID /app
+USER $UID:$GID
+```
+
+> **Note:** Open WebUI maintainers do not officially support non-root. Test thoroughly — you may encounter permission errors with mounted volumes.
+
 ---
 
 ## Getting Started

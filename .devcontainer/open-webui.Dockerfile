@@ -2,6 +2,9 @@ FROM ghcr.io/open-webui/open-webui:v0.14.3-slim
 
 COPY --from=ghcr.io/astral-sh/uv:python3.13-bookworm-slim /usr/local/bin/uv /bin/uv
 
+# Open WebUI upstream runs as root (UID 0) — non-root support is a known
+# upstream limitation (open-webui/open-webui#959). See README security section.
+# hadolint ignore=DL3002
 USER root
 
 COPY pyproject.toml uv.lock README.md /tmp/shared-python/
