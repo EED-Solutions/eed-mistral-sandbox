@@ -13,12 +13,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Lint main Dockerfile
-        uses: EED-Solutions/eed_composite_actions/.github/actions/lint-dockerfiles@main
+        uses: EED-Solutions/eed_composite_actions/.github/actions/lint-dockerfiles@fix/lint-dockerfiles-action
         with:
           config-file: .hadolint.yaml
           dockerfile-path: .devcontainer/Dockerfile
       - name: Lint Open WebUI Dockerfile
-        uses: EED-Solutions/eed_composite_actions/.github/actions/lint-dockerfiles@main
+        uses: EED-Solutions/eed_composite_actions/.github/actions/lint-dockerfiles@fix/lint-dockerfiles-action
         with:
           config-file: .hadolint.yaml
           dockerfile-path: .devcontainer/open-webui.Dockerfile
