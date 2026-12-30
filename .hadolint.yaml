@@ -12,3 +12,7 @@ ignored:
   - DL4006
   # Always tag the version of an image explicitly — pinned to exact versions.
   - DL3007
+  # cd in RUN steps — we don't want to change the container WORKDIR.
+  - DL3003
+  # Single-quoted $(...) in printf — intentionally literal for .bashrc expansion.
+  - SC2016
