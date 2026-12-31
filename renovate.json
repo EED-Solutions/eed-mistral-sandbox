@@ -1,0 +1,21 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "dependencyDashboard": true,
+  "schedule": ["before 6am on monday"],
+  "lockFileMaintenance": {
+    "enabled": true
+  },
+  "packageRules": [
+    {
+      "description": "Trial: Python dependencies only, no Docker or GitHub Actions updates yet",
+      "matchManagers": ["dockerfile", "github-actions"],
+      "enabled": false
+    },
+    {
+      "description": "Keep Python updates together like the previous weekly job",
+      "matchManagers": ["pep621"],
+      "groupName": "Python dependencies"
+    }
+  ]
+}
