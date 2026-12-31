@@ -369,13 +369,22 @@ Test coverage:
 - `test_open_webui_mistral_thinking_filter.py` — tests for the Mistral thinking filter
 - `test_package_import.py`, `test_hello_world.py` — basic package tests
 
-## Github actions
+## GitHub Actions
 
 CI workflows use shared actions and reusable workflows from the EED-Solutions organization:
 
-- **Composite actions** (`EED-Solutions/eed_composite_actions`) — checkout and `uv` installation
-- **Reusable workflows** (`EED-Solutions/eed_reusable_workflows`) — Ruff linting, pytest, and pytest with coverage
-- **Container publishing** — builds and pushes the dev container image to GHCR on version tags (`X.Y.Z`)
-- **Shared Python dependencies** — the `update-shared-python-dependencies` workflow runs weekly and can be started manually. It updates exact pins in the `input-processing` group with `uv`, refreshes `uv.lock`, runs focused tests and the Open WebUI requirements export, and opens a pull request when changes are available.
+### Workflows
 
-Version updates for shared Python dependencies use this workflow instead of native Dependabot. `.github/dependabot.yml` has been removed.
+| Workflow | Trigger | Description |
+|----------|---------|-------------|
+| `ci.yml` | Push to `main`, PR `opened`/`synchronize` | Lint (Ruff, hadolint), Pytests, Coverage. Skips markdown-only changes (`*.md`, `docs/**`). |
+| `docker-build.yml` | PR `ready_for_review`, manual dispatch | Builds `ai` and `open-webui` Docker images. Skips draft PRs. |
+| `publish-container.yml` | Version tags (`X.Y.Z`) | Builds and pushes the dev container image to GHCR. |
+| `update-shared-python-dependencies.yml` | Weekly, manual | Updates Python dependency pins via `uv`, opens a PR when changes are available. |
+
+### Shared actions
+
+- **Composite actions** (`EED-Solutions/eed_composite_actions`) — Dockerfile linting (hadolint), checkout, `uv` installation
+- **Reusable workflows** (`EED-Solutions/eed_reusable_workflows`) — Ruff linting, pytest, and pytest with coverage
+
+Version updates for shared Python dependencies use `update-shared-python-dependencies.yml` instead of native Dependabot. `.github/dependabot.yml` has been removed.
