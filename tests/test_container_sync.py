@@ -6,6 +6,7 @@ Replaces .devcontainer/check-container-sync.sh and
 
 import re
 import subprocess
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -35,31 +36,55 @@ def compose_yml(repo_root: Path) -> str:
     return _read(repo_root / "docker-compose.yml")
 
 
-def test_duckdb_version_defined(repo_root: Path) -> None:
-    env_file = repo_root / ".devcontainer" / "shared-linux-tools.env"
-    assert env_file.is_file(), f"Missing: {env_file}"
-    content = _read(env_file)
-    match = re.search(r"^DUCKDB_VERSION=(\d+\.\d+\.\d+)$", content, re.MULTILINE)
-    assert match, f"Expected one semantic DUCKDB_VERSION in {env_file}"
+def _locked_version(repo_root: Path, package: str) -> str:
+    with (repo_root / "uv.lock").open("rb") as file:
+        lock = tomllib.load(file)
+    versions = [
+        item["version"]
+        for item in lock.get("package", [])
+        if item.get("name") == package
+    ]
+    assert len(versions) == 1, f"Expected one locked {package} package"
+    return versions[0]
 
 
-def test_dockerfiles_use_shared_version_file(
+def test_python_tool_pins_match_lock(repo_root: Path) -> None:
+    with (repo_root / "pyproject.toml").open("rb") as file:
+        project = tomllib.load(file)
+    groups = project["dependency-groups"]
+    for package, group in [("duckdb", "input-processing"), ("playwright", "dev")]:
+        version = _locked_version(repo_root, package)
+        assert f"{package}=={version}" in groups[group]
+
+
+def test_dockerfiles_derive_versions_from_lock(
     dev_dockerfile: str, webui_dockerfile: str
 ) -> None:
     for name, content in [
         ("Dockerfile", dev_dockerfile),
         ("open-webui.Dockerfile", webui_dockerfile),
     ]:
-        assert (
-            "COPY .devcontainer/shared-linux-tools.env "
-            "/tmp/shared-linux-tools.env" in content
-        ), f"{name} must COPY the shared version file"
-        assert (
-            "tr -d '\\r' < /tmp/shared-linux-tools.env" in content
-        ), f"{name} must read the shared version file"
-        assert "${DUCKDB_VERSION}" in content, (
-            f"{name} must use ${{DUCKDB_VERSION}}"
-        )
+        assert "lock-version.py" in content, f"{name} must read versions from uv.lock"
+        assert "shared-linux-tools.env" not in content
+        assert "${DUCKDB_VERSION}" in content
+    assert "PLAYWRIGHT_VERSION" in dev_dockerfile
+    assert "uvx --from playwright==" not in dev_dockerfile
+
+
+@pytest.mark.parametrize("package", ["duckdb", "playwright"])
+def test_lock_version_helper(repo_root: Path, package: str) -> None:
+    result = subprocess.run(
+        [
+            "python3",
+            str(repo_root / ".devcontainer" / "lock_version.py"),
+            str(repo_root / "uv.lock"),
+            package,
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == _locked_version(repo_root, package)
 
 
 def test_uv_tags_match(dev_dockerfile: str, webui_dockerfile: str) -> None:
