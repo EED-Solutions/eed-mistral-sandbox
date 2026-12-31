@@ -16,6 +16,11 @@
       "description": "Keep Python updates together like the previous weekly job",
       "matchManagers": ["pep621"],
       "groupName": "Python dependencies"
+    },
+    {
+      "description": "Review litellm separately",
+      "matchPackageNames": ["litellm"],
+      "groupName": "litellm"
     }
   ]
 }
