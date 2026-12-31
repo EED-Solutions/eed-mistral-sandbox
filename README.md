@@ -388,3 +388,5 @@ CI workflows use shared actions and reusable workflows from the EED-Solutions or
 - **Reusable workflows** (`EED-Solutions/eed_reusable_workflows`) — Ruff linting, pytest, and pytest with coverage
 
 Version updates for shared Python dependencies use `update-shared-python-dependencies.yml` instead of native Dependabot. `.github/dependabot.yml` has been removed.
+
+As a trial, the hosted Mend Renovate app also evaluates `renovate.json` for Python dependency updates. It runs in a weekly window on Mondays before 06:00 UTC and provides a dependency dashboard issue. Docker and GitHub Actions update managers are disabled during the trial. The existing `update-shared-python-dependencies.yml` job remains active until Renovate pull requests have been verified.
