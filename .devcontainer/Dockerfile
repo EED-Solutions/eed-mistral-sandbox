@@ -163,4 +163,12 @@ RUN set -eux; \
         -o "$licenses/uv/LICENSE-MIT"; \
     curl -fsSL "https://raw.githubusercontent.com/astral-sh/uv/${uv_version}/LICENSE-APACHE" \
         -o "$licenses/uv/LICENSE-APACHE"
+RUN set -eux; \
+    git --version; \
+    rg --version; \
+    duckdb -c "SELECT 1"; \
+    tmpdir="$(mktemp -d)"; \
+    git -C "$tmpdir" init -q; \
+    git -C "$tmpdir" status --short; \
+    rm -rf "$tmpdir"
 USER vscode

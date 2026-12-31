@@ -35,7 +35,8 @@ RUN set -eux; \
     sh /tmp/install-duckdb.sh; \
     install -m 0755 "/root/.duckdb/cli/${DUCKDB_VERSION}/duckdb" /usr/local/bin/duckdb; \
     rm -rf /tmp/install-duckdb.sh /root/.duckdb; \
-    duckdb --version
+    duckdb --version; \
+    duckdb -c "SELECT 1"
 
 COPY .devcontainer/open-webui-entrypoint.sh /usr/local/bin/open-webui-entrypoint
 RUN sed -i 's/\r$//' /usr/local/bin/open-webui-entrypoint && \
