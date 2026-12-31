@@ -18,11 +18,11 @@ build-backend = "hatchling.build"
 [dependency-groups]
 dev = [
     { include-group = "input-processing" },
-    "litellm[proxy]>=1.109.1",
+    "litellm[proxy]==1.109.1",
     "playwright==1.66.1",
-    "pre-commit>=4.2.0",
-    "pytest>=8.4.1",
-    "pytest-cov>=6.2.1",
+    "pre-commit==4.2.0",
+    "pytest==8.4.1",
+    "pytest-cov==6.2.1",
     "ruff==0.17.8",
 ]
 input-processing = [
