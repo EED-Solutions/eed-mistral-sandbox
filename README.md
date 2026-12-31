@@ -388,4 +388,4 @@ CI workflows use shared actions and reusable workflows from the EED-Solutions or
 
 Version updates for shared Python dependencies use the hosted [Mend Renovate app](https://developer.mend.io/github/EED-Solutions/eed-mistral-sandbox). `.github/dependabot.yml` and the previous custom update workflow have been removed.
 
-Renovate evaluates `renovate.json` for Python dependency updates. It runs in a weekly window on Mondays before 06:00 UTC and provides a dependency dashboard issue. Docker and GitHub Actions update managers are disabled, and lock file maintenance is currently disabled while update behavior is verified.
+Renovate evaluates `renovate.json` for Python dependency updates. It runs in a weekly window on Mondays before 06:00 UTC and provides a dependency dashboard issue. Docker and GitHub Actions update managers are disabled; lock file maintenance is enabled for transitive dependency refreshes.
