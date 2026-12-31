@@ -3,7 +3,7 @@
 Run secure, private, and cost-efficient AI models on your Windows PC — built for developers and everyday users alike.
 
 - **Secure** — Everything runs sandboxed in Docker containers with tightly limited access to your file system. Your API key is stored encrypted in a DuckDB vault and decrypted only when starting a tool — never written to disk in plain text. Note: the key is exposed as an environment variable (`MISTRAL_API_KEY`) during the tool session.
-- **Private** — Powered by Mistral AI on EU-hosted servers. You are responsible for verifying that Mistral processes your data in the EU for your account and use case (see [Getting Started](#1-get-your-mistral-api-key)).
+- **Private** — Powered by Mistral AI. Mistral's servers are in the EU, but their [DPA](https://legal.mistral.ai/terms/data-processing-addendum/) allows data transfers to third countries under [EU Standard Contractual Clauses](https://eur-lex.europa.eu/eli/dec_impl/2021/914/oj?uri=CELEX:32021D0914) (Module 4) where GDPR criteria are met. You are responsible for verifying Mistral's data processing practices for your account and use case.
 - **Cheap** — Mistral 5 Nano is one of the most cost-efficient models available, rivalling Claude Haiku 5.5 in quality.
 - **Capable** — With Mistral 5 Flash and GLM 5.4 (Mistral Hosted), you get models that compete with Anthropic's frontier models.
 - **Agentic** — The container includes a sandboxed Chromium browser (viewable via noVNC). Combined with the encrypted credential vault, you can build agents that autonomously handle tasks like logging into emails, summarizing, and prioritizing — all within the secure container boundary.
@@ -85,7 +85,7 @@ Create a [Mistral AI account](https://console.mistral.ai) with a paid (pay-as-yo
 
 > **Recommended:** Pay-as-you-go (PAYG) — you only pay for what you use. Mistral 5 Nano is extremely cheap.
 
-> **EU data processing is your responsibility:** The containers send your prompts and files to the Mistral API. You must make sure that Mistral processes your data in the EU for your account and use case — EU processing is not automatic. Check [Mistral's terms](https://mistral.ai/terms) and your account/region settings before use.
+> **Data processing is your responsibility:** The containers send your prompts and files to the Mistral API. Mistral's [DPA](https://legal.mistral.ai/terms/data-processing-addendum/) allows data transfers to third countries under [EU Standard Contractual Clauses](https://eur-lex.europa.eu/eli/dec_impl/2021/914/oj?uri=CELEX:32021D0914) (Module 4) where GDPR criteria are met. Check Mistral's terms and your account/region settings before use.
 
 ### 2. Install prerequisites
 
