@@ -4,7 +4,7 @@
   "dependencyDashboard": true,
   "schedule": ["before 6am on monday"],
   "lockFileMaintenance": {
-    "enabled": true
+    "enabled": false
   },
   "packageRules": [
     {
