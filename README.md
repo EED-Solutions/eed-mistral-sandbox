@@ -274,6 +274,8 @@ The project-level `.vibe/config.toml` adds Codestral, Mistral Large, Mistral Sma
 
 Vibe and GitHub Copilot discover skills under `.agents/skills`; Claude Code discovers them under `.claude/skills`. The `add-new-models`, `update-ai-tools`, and `update-shared-python-dependencies` skills keep model integrations and container versions in sync. Run `/reload` in Vibe to discover new skills; restart Claude Code after changing a skill.
 
+Repository-wide agent instructions are documented in `AGENTS.md`; `CLAUDE.md` instructs Claude Code to read that file.
+
 ### Testing the LiteLLM proxy
 
 While **LiteLLM: Start server** is running, test the proxy-to-Mistral connection from a second shell in the container:
@@ -377,8 +379,8 @@ CI workflows use shared actions and reusable workflows from the EED-Solutions or
 
 | Workflow | Trigger | Description |
 |----------|---------|-------------|
-| `ci.yml` | Push to `main`, PR `opened`/`synchronize` | Lint (Ruff, hadolint), Pytests, Coverage. Skips markdown-only changes (`*.md`, `docs/**`). |
-| `docker-build.yml` | PR `ready_for_review`, Renovate PR updates, manual dispatch | Builds `ai` and `open-webui` Docker images. Skips draft PRs; other PRs build on `ready_for_review`. |
+| `ci.yml` | Push to `main`, PR `opened`/`synchronize` | Lint (Ruff, hadolint), Pytests, Coverage. Skips changes limited to `*.md`, `docs/**`, or `renovate.json`. |
+| `docker-build.yml` | PR `ready_for_review`, Renovate PR updates, manual dispatch | Builds and smoke-tests `ai` and `open-webui` Docker images. Skips draft PRs; other PRs build on `ready_for_review`. |
 | `publish-container.yml` | Version tags (`X.Y.Z`) | Builds and pushes the dev container image to GHCR. |
 
 ### Shared actions
@@ -388,4 +390,4 @@ CI workflows use shared actions and reusable workflows from the EED-Solutions or
 
 Version updates for shared Python dependencies use the hosted [Mend Renovate app](https://developer.mend.io/github/EED-Solutions/eed-mistral-sandbox). `.github/dependabot.yml` and the previous custom update workflow have been removed.
 
-Renovate evaluates `renovate.json` for Python dependency updates. It runs in a weekly window on Mondays before 06:00 UTC and provides a dependency dashboard issue. Docker and GitHub Actions update managers are disabled; lock file maintenance is enabled for transitive dependency refreshes.
+Renovate evaluates `renovate.json` for Python dependency updates and AI tool version pins (`CLAUDE_CODE_VERSION` and `MISTRAL_VIBE_VERSION`). It runs in a weekly window on Mondays before 06:00 UTC and provides a dependency dashboard issue. Docker and GitHub Actions update managers are disabled; lock file maintenance is enabled for transitive dependency refreshes.
