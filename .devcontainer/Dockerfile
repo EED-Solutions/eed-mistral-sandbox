@@ -43,6 +43,7 @@ RUN set -eux; \
     rm -rf /var/lib/apt/lists/*
 
 COPY pyproject.toml uv.lock /opt/input-processing/
+COPY .devcontainer/lock_version.py /usr/local/bin/lock-version.py
 RUN uv sync \
     --project /opt/input-processing \
     --frozen \
@@ -67,15 +68,13 @@ RUN set -eux; \
     rm /tmp/eza.tar.gz; \
     curl -fsSL https://starship.rs/install.sh | sh -s -- --yes --bin-dir /usr/local/bin
 
-COPY .devcontainer/shared-linux-tools.env /tmp/shared-linux-tools.env
-
 RUN set -eux; \
-    DUCKDB_VERSION="$(tr -d '\r' < /tmp/shared-linux-tools.env | sed -n 's/^DUCKDB_VERSION=//p')"; \
+    DUCKDB_VERSION="$(python3 /usr/local/bin/lock-version.py /opt/input-processing/uv.lock duckdb)"; \
     export DUCKDB_VERSION; \
     curl -fsSL https://install.duckdb.org -o /tmp/install-duckdb.sh; \
     sh /tmp/install-duckdb.sh; \
     install -m 0755 "/root/.duckdb/cli/${DUCKDB_VERSION}/duckdb" /usr/local/bin/duckdb; \
-    rm /tmp/install-duckdb.sh /tmp/shared-linux-tools.env; \
+    rm /tmp/install-duckdb.sh; \
     duckdb --version
 
 # Playwright-Browser ins Image backen; das Python-Package selbst kommt
@@ -84,6 +83,8 @@ RUN set -eux; \
 # Chromium-eigener deb.deps + ldd-Schluss einer Chromium-1255-Binärdatei.
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 RUN set -eux; \
+    PLAYWRIGHT_VERSION="$(python3 /usr/local/bin/lock-version.py /opt/input-processing/uv.lock playwright)"; \
+    export PLAYWRIGHT_VERSION; \
     apt-get update; \
     apt-get install -y --no-install-recommends \
         fonts-liberation \
@@ -111,7 +112,7 @@ RUN set -eux; \
         libxfixes3 \
         libxkbcommon0 \
         libxrandr2; \
-    uvx --from playwright==1.65.2 playwright install chromium; \
+    uvx --from "playwright==${PLAYWRIGHT_VERSION}" playwright install chromium; \
     apt-get clean; \
     rm -rf /var/lib/apt/lists/* /root/.cache/uv
 
@@ -145,11 +146,10 @@ RUN duckdb -c "INSTALL encodings; INSTALL excel; INSTALL httpfs; INSTALL quack; 
 
 USER root
 COPY LICENSE THIRD_PARTY_NOTICES.md /usr/share/licenses/eed-mistral-sandbox/
-COPY .devcontainer/shared-linux-tools.env /tmp/shared-linux-tools-license.env
 RUN set -eux; \
     licenses=/usr/share/licenses/eed-mistral-sandbox/third-party; \
     mkdir -p "$licenses/duckdb" "$licenses/eza" "$licenses/starship" "$licenses/uv"; \
-    duckdb_version="$(tr -d '\r' < /tmp/shared-linux-tools-license.env | sed -n 's/^DUCKDB_VERSION=//p')"; \
+    duckdb_version="$(python3 /usr/local/bin/lock-version.py /opt/input-processing/uv.lock duckdb)"; \
     curl -fsSL "https://raw.githubusercontent.com/duckdb/duckdb/v${duckdb_version}/LICENSE" \
         -o "$licenses/duckdb/LICENSE"; \
     curl -fsSL https://raw.githubusercontent.com/eza-community/eza/v0.23.5/LICENSE.txt \
@@ -162,6 +162,5 @@ RUN set -eux; \
     curl -fsSL "https://raw.githubusercontent.com/astral-sh/uv/${uv_version}/LICENSE-MIT" \
         -o "$licenses/uv/LICENSE-MIT"; \
     curl -fsSL "https://raw.githubusercontent.com/astral-sh/uv/${uv_version}/LICENSE-APACHE" \
-        -o "$licenses/uv/LICENSE-APACHE"; \
-    rm /tmp/shared-linux-tools-license.env
+        -o "$licenses/uv/LICENSE-APACHE"
 USER vscode
