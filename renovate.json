@@ -6,6 +6,28 @@
   "lockFileMaintenance": {
     "enabled": true
   },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "fileMatch": ["devcontainer/Dockerfile"],
+      "matchStrings": [
+        "ARG CLAUDE_CODE_VERSION=(?<currentValue>[0-9.]+)"
+      ],
+      "depNameTemplate": "claude-code",
+      "packageNameTemplate": "@anthropic-ai/claude-code",
+      "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "fileMatch": ["devcontainer/Dockerfile"],
+      "matchStrings": [
+        "ARG MISTRAL_VIBE_VERSION=(?<currentValue>[0-9.]+)"
+      ],
+      "depNameTemplate": "mistral-vibe",
+      "packageNameTemplate": "mistral-vibe",
+      "datasourceTemplate": "pypi"
+    }
+  ],
   "packageRules": [
     {
       "description": "Trial: Python dependencies only, no Docker or GitHub Actions updates yet",
