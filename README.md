@@ -380,13 +380,12 @@ CI workflows use shared actions and reusable workflows from the EED-Solutions or
 | `ci.yml` | Push to `main`, PR `opened`/`synchronize` | Lint (Ruff, hadolint), Pytests, Coverage. Skips markdown-only changes (`*.md`, `docs/**`). |
 | `docker-build.yml` | PR `ready_for_review`, Renovate PR updates, manual dispatch | Builds `ai` and `open-webui` Docker images. Skips draft PRs; other PRs build on `ready_for_review`. |
 | `publish-container.yml` | Version tags (`X.Y.Z`) | Builds and pushes the dev container image to GHCR. |
-| `update-shared-python-dependencies.yml` | Weekly, manual | Updates Python dependency pins via `uv`, opens a PR when changes are available. |
 
 ### Shared actions
 
 - **Composite actions** (`EED-Solutions/eed_composite_actions`) — Dockerfile linting (hadolint), checkout, `uv` installation
 - **Reusable workflows** (`EED-Solutions/eed_reusable_workflows`) — Ruff linting, pytest, and pytest with coverage
 
-Version updates for shared Python dependencies use `update-shared-python-dependencies.yml` instead of native Dependabot. `.github/dependabot.yml` has been removed.
+Version updates for shared Python dependencies use the hosted [Mend Renovate app](https://developer.mend.io/github/EED-Solutions/eed-mistral-sandbox). `.github/dependabot.yml` and the previous custom update workflow have been removed.
 
-As a trial, the hosted [Mend Renovate app](https://developer.mend.io/github/EED-Solutions/eed-mistral-sandbox) also evaluates `renovate.json` for Python dependency updates. It runs in a weekly window on Mondays before 06:00 UTC and provides a dependency dashboard issue. Docker and GitHub Actions update managers are disabled during the trial. The existing `update-shared-python-dependencies.yml` job remains active until Renovate pull requests have been verified.
+Renovate evaluates `renovate.json` for Python dependency updates. It runs in a weekly window on Mondays before 06:00 UTC and provides a dependency dashboard issue. Docker and GitHub Actions update managers are disabled, and lock file maintenance is currently disabled while update behavior is verified.
