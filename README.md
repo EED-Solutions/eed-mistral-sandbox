@@ -378,7 +378,7 @@ CI workflows use shared actions and reusable workflows from the EED-Solutions or
 | Workflow | Trigger | Description |
 |----------|---------|-------------|
 | `ci.yml` | Push to `main`, PR `opened`/`synchronize` | Lint (Ruff, hadolint), Pytests, Coverage. Skips markdown-only changes (`*.md`, `docs/**`). |
-| `docker-build.yml` | PR `ready_for_review`, manual dispatch | Builds `ai` and `open-webui` Docker images. Skips draft PRs. |
+| `docker-build.yml` | PR `ready_for_review`, Renovate PR updates, manual dispatch | Builds `ai` and `open-webui` Docker images. Skips draft PRs; other PRs build on `ready_for_review`. |
 | `publish-container.yml` | Version tags (`X.Y.Z`) | Builds and pushes the dev container image to GHCR. |
 | `update-shared-python-dependencies.yml` | Weekly, manual | Updates Python dependency pins via `uv`, opens a PR when changes are available. |
 
