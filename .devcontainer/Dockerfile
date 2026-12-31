@@ -116,6 +116,15 @@ RUN set -eux; \
     apt-get clean; \
     rm -rf /var/lib/apt/lists/* /root/.cache/uv
 
+RUN set -eux; \
+    chrome="$(find /ms-playwright -type f -path '*/chrome-linux*/chrome' -print -quit)"; \
+    test -n "${chrome}"; \
+    missing="$(ldd "${chrome}" | grep 'not found' || true)"; \
+    if [ -n "${missing}" ]; then \
+        printf '%s\n' "${missing}" >&2; \
+        exit 1; \
+    fi
+
 # Live-Betrachtung des automatisierten Browsers (NoVNC unter Port 6080)
 RUN set -eux; \
     apt-get update; \
