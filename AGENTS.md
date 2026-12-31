@@ -10,6 +10,7 @@
 ## Git workflow
 
 - Never commit or push directly to `main`, `master`, or `release`.
+- Name branches `<type>/<short-description>` using conventional prefixes such as `chore/`, `docs/`, `fix/`, and `feat/`; use the same convention for commit messages.
 - Create feature branches with no upstream: `git switch --no-track -c <branch> origin/main`.
 - Never use plain `git push`; always push explicitly: `git push -u origin <branch>`.
 - Before committing and pushing, verify the current branch with `git branch --show-current`.
