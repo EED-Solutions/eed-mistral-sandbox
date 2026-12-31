@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [main]
     types: [opened, synchronize]
+    paths-ignore:
+      - '*.md'
+      - 'docs/**'
+
 
 jobs:
   dockerfile-lint:
