@@ -2,7 +2,7 @@
 
 Run secure, private, and cost-efficient AI models on your Windows PC — built for developers and everyday users alike.
 
-- **Secure** — Everything runs sandboxed in Docker containers with tightly limited access to your file system. All tools (Vibe CLI, Claude CLI, Open WebUI) share the same encrypted DuckDB credential vault — your API key is never stored in plain text.
+- **Secure** — Everything runs sandboxed in Docker containers with tightly limited access to your file system. Your API key is stored encrypted in a DuckDB vault and decrypted only when starting a tool — never written to disk in plain text. Note: the key is exposed as an environment variable (`MISTRAL_API_KEY`) during the tool session.
 - **Private** — Powered by Mistral AI on EU-hosted servers. You are responsible for verifying that Mistral processes your data in the EU for your account and use case (see [Getting Started](#1-get-your-mistral-api-key)).
 - **Cheap** — Mistral 5 Nano is one of the most cost-efficient models available, rivalling Claude Haiku 5.5 in quality.
 - **Capable** — With Mistral 5 Flash and GLM 5.4 (Mistral Hosted), you get models that compete with Anthropic's frontier models.
@@ -77,7 +77,7 @@ USER $UID:$GID
 
 ## Getting Started
 
-This setup prioritizes secure API key handling. Your Mistral key is stored once in an encrypted DuckDB database (`credentials.duckdb`) and shared by all tools — Vibe CLI, Claude CLI, and Open WebUI. It is never stored in plain text or environment files.
+This setup prioritizes secure API key handling. Your Mistral key is stored once in an encrypted DuckDB database (`credentials.duckdb`) and shared by all tools — Vibe CLI, Claude CLI, and Open WebUI. It is decrypted on-demand when starting a tool and exposed as an environment variable only for the duration of that session.
 
 ### 1. Get your Mistral API key
 
@@ -200,7 +200,7 @@ You will be prompted for the **vault passphrase** (input is hidden). Enter it to
 
 ## Using Vibe CLI
 
-[Mistral Vibe](https://github.com/mistralai/mistral-vibe) is the interactive coding assistant CLI, similar to Claude Code. It uses the same encrypted credential vault as Open WebUI and Claude CLI — your Mistral API key is read from `credentials.duckdb` at runtime, never stored in plain text.
+[Mistral Vibe](https://github.com/mistralai/mistral-vibe) is the interactive coding assistant CLI, similar to Claude Code. It uses the same encrypted credential vault as Open WebUI and Claude CLI — your Mistral API key is read from `credentials.duckdb` at startup and exposed as `MISTRAL_API_KEY` for the session.
 
 ### From VS Code (recommended)
 
@@ -240,7 +240,7 @@ docker compose exec ai bash /workspace/.devcontainer/run-ai-cli.sh vibe
 
 ## Using Claude CLI with Mistral
 
-Claude CLI can use Mistral models through a local [LiteLLM](https://docs.litellm.ai) proxy. The API key is read from the encrypted vault — never exposed in plain text.
+Claude CLI can use Mistral models through a local [LiteLLM](https://docs.litellm.ai) proxy. The API key is read from the encrypted vault at startup and held in the LiteLLM process environment.
 
 ### 1. Start the LiteLLM proxy
 
